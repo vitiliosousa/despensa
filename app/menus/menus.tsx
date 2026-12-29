@@ -42,13 +42,13 @@ export function Menus() {
   const semana = Array.from({ length: 7 }, (_, i) => somarDias(inicio, i));
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="py-4">
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">Menus</h1>
         <p className="text-sm text-cinza">Ao marcar “Cozinhei”, os ingredientes saem da despensa.</p>
       </header>
 
-      <div className="rounded-[28px] bg-white p-3">
+      <div className="rounded-[28px] bg-white p-3 lg:max-w-2xl">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => setDia(somarDias(dia, -7))} aria-label="Semana anterior" className="grid size-11 place-items-center rounded-full bg-fundo">
             <Icone icon={ArrowLeft01Icon} />
@@ -77,6 +77,7 @@ export function Menus() {
 
       <h2 className="mt-6 font-titulo text-xl font-bold first-letter:uppercase">{longo.format(Date.parse(dia))}</h2>
 
+      <div className="grid items-start gap-x-4 lg:grid-cols-3">
       {momentos.map((m) => {
         const doMomento = refeicoes.filter((r) => r.data === dia && r.momento === m.id);
         return (
@@ -135,6 +136,7 @@ export function Menus() {
           </section>
         );
       })}
+      </div>
 
       {aberta && <FolhaRefeicao data={dia} momento={aberta.momento} refeicao={aberta.refeicao} aoFechar={() => setAberta(null)} />}
     </div>

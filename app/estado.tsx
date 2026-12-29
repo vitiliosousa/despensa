@@ -2,13 +2,18 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
+  atividadeInicial,
+  EU,
   HOJE,
+  membrosIniciais,
   pratosIniciais,
   produtosIniciais,
   recibosIniciais,
   refeicoesIniciais,
   somarDias,
+  type Atividade,
   type ItemLista,
+  type Membro,
   type LinhaRecibo,
   type Prato,
   type Recibo,
@@ -27,6 +32,10 @@ type Despensa = {
   falta: Record<string, number>;
   recibos: Recibo[];
   pratos: Prato[];
+  membros: Membro[];
+  atividade: Atividade[];
+  juntarMembro: (membro: Omit<Membro, "id">) => void;
+  retirarMembro: (membro: Membro) => void;
   apagarPrato: (prato: Prato) => void;
   guardarRecibo: (loja: string, total: string, linhas: LinhaRecibo[]) => void;
   apagarRecibo: (recibo: Recibo) => void;
@@ -37,6 +46,7 @@ type Despensa = {
   avisar: (texto: string, anular?: () => void) => void;
   brevemente: (ecra: string) => () => void;
   mudar: (id: string, delta: number) => void;
+  gastar: (produto: Produto) => void;
   juntar: (...produtos: Produto[]) => void;
   acrescentar: (item: Omit<ItemLista, "id" | "comprado">) => void;
   marcar: (id: string) => void;
@@ -63,6 +73,15 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
   const [refeicoes, setRefeicoes] = useState(refeicoesIniciais);
   const [recibos, setRecibos] = useState(recibosIniciais);
   const [pratos, setPratos] = useState(pratosIniciais);
+  const [membros, setMembros] = useState(membrosIniciais);
+  const [atividade, setAtividade] = useState(atividadeInicial);
+
+  /** Regista o que fez quem está a usar a app. Devolve como apagar o registo, para o "Anular". */
+  function registar(texto: string) {
+    const id = crypto.randomUUID();
+    setAtividade((atual) => [{ id, membroId: EU, texto, quando: "Agora" }, ...atual].slice(0, 20));
+    return () => setAtividade((atual) => atual.filter((a) => a.id !== id));
+  }
 
   const preciso: Record<string, number> = {};
   for (const r of refeicoes) {
@@ -91,6 +110,20 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
     falta,
     recibos,
     pratos,
+    membros,
+    atividade,
+    juntarMembro: (membro) => {
+      setMembros([...membros, { ...membro, id: crypto.randomUUID() }]);
+      avisar(`${membro.nome} entrou na casa`);
+    },
+    retirarMembro: (membro) => {
+      const posicao = membros.findIndex((m) => m.id === membro.id);
+      setMembros((atuais) => atuais.filter((m) => m.id !== membro.id));
+      avisar(`${membro.nome} saiu da casa`, () => {
+        setMembros((atuais) => atuais.toSpliced(posicao, 0, membro));
+        setAviso(null);
+      });
+    },
     apagarPrato: (prato) => {
       const posicao = pratos.findIndex((p) => p.id === prato.id);
       setPratos((atuais) => atuais.filter((p) => p.id !== prato.id));
@@ -119,7 +152,9 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
       // O que veio no recibo já foi comprado, por isso sai da lista.
       setLista(lista.filter((i) => !comprados.has(i.produtoId ?? "") && !nomes.has(i.nome.toLocaleLowerCase("pt"))));
       setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: linhas.length }, ...recibos]);
+      const desfazer = registar(`leu um recibo com ${linhas.length} ${linhas.length === 1 ? "produto" : "produtos"}`);
       avisar(linhas.length === 1 ? "1 produto guardado na despensa" : `${linhas.length} produtos guardados na despensa`, () => {
+        desfazer();
         setProdutos(produtos);
         setLista(lista);
         setRecibos(recibos);
@@ -163,7 +198,9 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
         }),
       );
       setRefeicoes(refeicoes.map((r) => (r.id === refeicao.id ? { ...r, cozinhada: true } : r)));
+      const desfazer = registar(`cozinhou ${refeicao.nome}`);
       avisar("Ingredientes retirados da despensa", () => {
+        desfazer();
         setProdutos(produtos);
         setRefeicoes(refeicoes);
         setAviso(null);
@@ -179,6 +216,23 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
             : p,
         ),
       ),
+    gastar: (produto) => {
+      const usado = Math.min(produto.passo, produto.quantidade);
+      const somar = (delta: number) =>
+        setProdutos((atuais) =>
+          atuais.map((p) =>
+            p.id === produto.id ? { ...p, quantidade: Math.max(0, Math.round((p.quantidade + delta) * 100) / 100) } : p,
+          ),
+        );
+      somar(-usado);
+      const quanto = `${String(usado).replace(".", ",")} ${produto.unidade} de ${produto.nome}`;
+      const desfazer = registar(`gastou ${quanto}`);
+      avisar(`Gastou ${quanto}`, () => {
+        somar(usado);
+        desfazer();
+        setAviso(null);
+      });
+    },
     juntar: (...escolhidos) => {
       const novos = escolhidos.filter((p) => !lista.some((i) => i.produtoId === p.id));
       if (novos.length === 0) return;
@@ -194,6 +248,7 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
           comprado: false,
         })),
       ]);
+      registar(novos.length === 1 ? `juntou ${novos[0].nome} à lista` : `juntou ${novos.length} produtos à lista`);
       avisar(novos.length === 1 ? `${novos[0].nome} está na lista de compras` : `${novos.length} produtos juntos à lista`);
     },
     acrescentar: (item) => {

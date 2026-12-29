@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt" className={`${titulo.variable} ${texto.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <EstadoDespensa>
-          <main className="flex-1">{children}</main>
+          <main className="flex-1 lg:pl-60">{children}</main>
           <Barra />
         </EstadoDespensa>
       </body>

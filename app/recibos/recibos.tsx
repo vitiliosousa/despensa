@@ -52,12 +52,14 @@ export function Recibos() {
   const aRever = passo === passosLeitura.length;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="py-4">
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">Recibos</h1>
         <p className="text-sm text-cinza">Leia o talão para atualizar a despensa de uma vez.</p>
       </header>
 
+      <div className="grid items-start gap-x-6 lg:grid-cols-2">
+      <div>
       {passo === null && (
         <section aria-labelledby="ler" className="rounded-[28px] bg-verde p-6 text-center text-white">
           <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-white/15">
@@ -128,7 +130,9 @@ export function Recibos() {
         </section>
       )}
 
-      <section aria-labelledby="historico" className="mt-6">
+      </div>
+
+      <section aria-labelledby="historico" className="mt-6 lg:mt-0">
         <h2 id="historico" className="font-titulo text-xl font-bold">Histórico</h2>
         {recibos.length === 0 ? (
           <p className="mt-3 rounded-3xl bg-white p-6 text-center text-cinza">Os recibos que guardar aparecem aqui.</p>
@@ -157,6 +161,7 @@ export function Recibos() {
           </>
         )}
       </section>
+      </div>
     </div>
   );
 }

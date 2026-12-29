@@ -9,7 +9,9 @@ import {
   PlusSignIcon,
   ShoppingCart01Icon,
   Tick02Icon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
+import { ASemana, DaParaCozinhar, GasteiHoje } from "./blocos";
 import { HOJE } from "./dados";
 import logo from "./icon.svg";
 import { useDespensa } from "./estado";
@@ -23,16 +25,21 @@ export function Hoje() {
   const porComprar = lista.filter((i) => !i.comprado);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="flex items-center gap-3 py-4">
-        <Image src={logo} alt="" width={48} height={48} />
-        <div>
+        <Image src={logo} alt="" width={48} height={48} className="lg:hidden" />
+        <div className="flex-1">
           <p className="text-sm text-cinza">Terça-feira, 29 de dezembro</p>
           <h1 className="font-titulo text-xl font-bold">A minha despensa</h1>
         </div>
+        <Link href="/casa" aria-label="A minha casa" className="grid size-12 place-items-center rounded-full bg-white text-verde lg:hidden">
+          <Icone icon={UserGroupIcon} />
+        </Link>
       </header>
 
-      <section aria-labelledby="resumo" className="relative min-h-52 overflow-hidden rounded-[28px] bg-verde p-6 text-white">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:items-start">
+      <div className="contents lg:col-span-2 lg:flex lg:flex-col lg:gap-6">
+      <section aria-labelledby="resumo" className="relative order-1 min-h-52 lg:min-h-64 overflow-hidden rounded-[28px] bg-verde p-6 text-white">
         <div className="relative z-10 max-w-[62%] sm:max-w-[55%]">
           <h2 id="resumo" className="font-titulo text-[2rem] font-bold leading-[1.05] sm:text-5xl">
             {produtos.length} produtos em casa
@@ -51,25 +58,12 @@ export function Hoje() {
         </div>
       </section>
 
-      <Link href="/menus" aria-labelledby="jantar" className="mt-4 flex items-center gap-4 rounded-[28px] bg-[#fdf0d5] p-5">
-        <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white text-ambar">
-          <Icone icon={ChefHatIcon} size={36} />
-        </span>
-        <span id="jantar" className="min-w-0 flex-1">
-          <span className="block text-sm text-ambar">{jantar?.cozinhada ? "Jantar de hoje, já cozinhado" : "Jantar de hoje"}</span>
-          <span className="block font-titulo text-xl font-bold leading-tight">{jantar?.nome ?? "Ainda por planear"}</span>
-        </span>
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-tinta text-white">
-          <Icone icon={ArrowRight01Icon} />
-        </span>
-      </Link>
-
-      <section aria-labelledby="atencao" className="mt-6">
+      <section aria-labelledby="atencao" className="order-3 mt-2 lg:mt-0">
         <h2 id="atencao" className="font-titulo text-xl font-bold">Precisa de atenção</h2>
         {emFalta.length === 0 ? (
           <p className="mt-3 rounded-3xl bg-white p-5 text-cinza">Está tudo em dia.</p>
         ) : (
-          <ul className="mt-3 flex flex-col gap-2">
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {emFalta.map((p) => {
               const naLista = lista.some((i) => i.produtoId === p.id);
               return (
@@ -94,7 +88,28 @@ export function Hoje() {
         )}
       </section>
 
-      <Link href="/compras" className="mt-4 flex items-center gap-4 rounded-[28px] bg-white p-4">
+      <div className="order-4">
+        <GasteiHoje />
+      </div>
+      </div>
+
+      <div className="contents lg:flex lg:flex-col lg:gap-4">
+      <Link href="/menus" aria-labelledby="jantar" className="order-2 flex items-center gap-4 rounded-[28px] bg-[#fdf0d5] p-5 lg:min-h-64 lg:flex-col lg:items-start lg:justify-between lg:p-6">
+        <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white text-ambar">
+          <Icone icon={ChefHatIcon} size={36} />
+        </span>
+        <span id="jantar" className="min-w-0 flex-1 lg:flex-none">
+          <span className="block text-sm text-ambar">{jantar?.cozinhada ? "Jantar de hoje, já cozinhado" : "Jantar de hoje"}</span>
+          <span className="block font-titulo text-xl font-bold leading-tight">{jantar?.nome ?? "Ainda por planear"}</span>
+        </span>
+        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-tinta text-white">
+          <Icone icon={ArrowRight01Icon} />
+        </span>
+      </Link>
+      <div className="order-5">
+        <DaParaCozinhar />
+      </div>
+      <Link href="/compras" className="order-6 flex items-center gap-4 rounded-[28px] bg-white p-4">
         <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-menta text-verde">
           <Icone icon={ShoppingCart01Icon} size={28} />
         </span>
@@ -106,6 +121,11 @@ export function Hoje() {
         </span>
         <Icone icon={ArrowRight01Icon} />
       </Link>
+      <div className="order-7">
+        <ASemana />
+      </div>
+      </div>
+      </div>
     </div>
   );
 }

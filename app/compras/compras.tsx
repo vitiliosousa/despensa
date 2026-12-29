@@ -95,7 +95,7 @@ export function Compras() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="py-4">
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">Compras</h1>
         <p className="text-sm text-cinza">
@@ -103,6 +103,8 @@ export function Compras() {
         </p>
       </header>
 
+      <div className="grid items-start gap-x-6 lg:grid-cols-[2fr_3fr]">
+      <div>
       <form onSubmit={submeter} onChange={() => setErro("")} noValidate className="rounded-[28px] bg-white p-3">
         <label className="block">
           <span className="sr-only">O que quer comprar?</span>
@@ -169,7 +171,10 @@ export function Compras() {
         </section>
       )}
 
-      <section aria-labelledby="lista" className="mt-6">
+      </div>
+
+      <div>
+      <section aria-labelledby="lista" className="mt-6 lg:mt-0">
         <h2 id="lista" className="font-titulo text-xl font-bold">A minha lista</h2>
         {lista.length === 0 ? (
           <div className="mt-3 flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center text-cinza">
@@ -204,6 +209,8 @@ export function Compras() {
         <Icone icon={Camera01Icon} />
         Depois das compras, leia o recibo para atualizar a despensa de uma vez.
       </Link>
+      </div>
+      </div>
     </div>
   );
 }

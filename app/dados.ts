@@ -111,6 +111,23 @@ export const reciboDeExemplo: { loja: string; total: string; linhas: LinhaRecibo
   ],
 };
 
+export type Papel = "gere" | "ajuda";
+export type Membro = { id: string; nome: string; papel: Papel };
+export type Atividade = { id: string; membroId: string; texto: string; quando: string };
+
+export const EU = "eu";
+
+export const membrosIniciais: Membro[] = [
+  { id: EU, nome: "Você", papel: "gere" },
+  { id: "ana", nome: "Ana", papel: "gere" },
+  { id: "joao", nome: "João", papel: "ajuda" },
+];
+
+export const atividadeInicial: Atividade[] = [
+  { id: "a1", membroId: "ana", texto: "juntou Beringela à lista", quando: "Hoje, 08:40" },
+  { id: "a2", membroId: "joao", texto: "gastou 2 un de Ovos grandes", quando: "Ontem, 19:15" },
+];
+
 export const categorias: { id: CategoriaId; nome: string }[] = [
   { id: "mercearia", nome: "Mercearia" },
   { id: "frescos", nome: "Frescos" },

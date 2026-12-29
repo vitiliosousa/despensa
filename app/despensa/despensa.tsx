@@ -46,7 +46,7 @@ export function Despensa() {
   const visiveis = naCategoria.filter((p) => filtro.inclui(p) && p.nome.toLocaleLowerCase("pt").includes(termo));
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-48 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-48 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-28 lg:pt-2">
       <header className="py-4">
         <div>
           <h1 className="font-titulo text-[2rem] font-bold leading-tight">Despensa</h1>
@@ -86,7 +86,7 @@ export function Despensa() {
               <h2 id={`grupo-${c.id}`} className="font-titulo text-lg font-bold">
                 {c.nome}
               </h2>
-              <ul className="mt-2 flex flex-col gap-2">
+              <ul className="mt-2 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
                 {doGrupo.map((p) => (
                   <li key={p.id} className="flex items-center gap-2 rounded-3xl bg-white p-2 pr-3">
                     <button type="button" onClick={() => setAberto(p.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left">
@@ -116,7 +116,7 @@ export function Despensa() {
       )}
 
       {/* Flutua acima da barra, ao alcance do polegar. */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-10 mx-auto flex max-w-3xl justify-end px-4 sm:px-6">
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-10 mx-auto flex max-w-3xl justify-end px-4 sm:px-6 lg:bottom-8 lg:left-60 lg:max-w-6xl lg:px-10">
         <button type="button" onClick={() => setAberto("novo")} className="pointer-events-auto inline-flex h-14 items-center gap-2 rounded-full bg-verde pl-5 pr-6 font-semibold text-white shadow-lg shadow-tinta/25">
           <Icone icon={PlusSignIcon} />
           Adicionar
