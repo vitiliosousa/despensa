@@ -21,9 +21,11 @@ export function GasteiHoje() {
   const { produtos, gastar } = useDespensa();
   const [procura, setProcura] = useState("");
   const termo = procura.trim().toLocaleLowerCase("pt");
-  const visiveis = produtos
-    .filter((p) => p.quantidade > 0 && p.nome.toLocaleLowerCase("pt").includes(termo))
-    .slice(0, 4);
+  const emCasa = produtos.filter((p) => p.quantidade > 0);
+  // Sem pesquisa, só dois produtos, e nenhum que já apareça em "Precisa de atenção".
+  const visiveis = termo
+    ? emCasa.filter((p) => p.nome.toLocaleLowerCase("pt").includes(termo)).slice(0, 4)
+    : emCasa.filter((p) => p.quantidade > p.minimo).slice(0, 2);
 
   return (
     <section aria-labelledby="gastei">
@@ -114,6 +116,7 @@ export function DaParaCozinhar() {
 
 export function ASemana() {
   const { refeicoes } = useDespensa();
+  const semJantar = semana.filter((d) => !refeicoes.some((r) => r.data === d && r.momento === "jantar")).length;
 
   return (
     <Link href="/menus" className="block rounded-[28px] bg-white p-4">
@@ -121,17 +124,17 @@ export function ASemana() {
         <span className="font-titulo text-lg font-bold">A semana</span>
         <Icone icon={ArrowRight01Icon} />
       </span>
-      <span className="mt-2 flex flex-col">
-        {semana.map((d, n) => {
-          const nomes = refeicoes.filter((r) => r.data === d).map((r) => r.nome);
+      <span className="block text-sm text-cinza">
+        {semJantar === 0 ? "Todos os jantares planeados." : `${semJantar} ${semJantar === 1 ? "jantar" : "jantares"} por planear.`}
+      </span>
+      <span className="mt-3 grid grid-cols-7 gap-1">
+        {semana.map((d) => {
+          const planeada = refeicoes.some((r) => r.data === d);
           return (
-            <span key={d} className="flex gap-3 border-t border-linha py-2 text-sm first:border-t-0">
-              <span className="w-10 shrink-0 font-semibold">
-                {n === 0 ? "Hoje" : diaCurto.format(Date.parse(d)).replace(".", "").slice(0, 3)}
-              </span>
-              <span className={`min-w-0 ${nomes.length ? "font-semibold" : "text-cinza"}`}>
-                {nomes.join(", ") || "Por planear"}
-              </span>
+            <span key={d} className={`flex flex-col items-center gap-1 rounded-xl py-2 ${planeada ? "bg-verde text-white" : "bg-fundo text-cinza"}`}>
+              <span className="text-xs">{diaCurto.format(Date.parse(d)).replace(".", "").slice(0, 3)}</span>
+              <span className="font-titulo font-bold">{Number(d.slice(8))}</span>
+              <span className="sr-only">{planeada ? "com refeições" : "por planear"}</span>
             </span>
           );
         })}

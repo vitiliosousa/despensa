@@ -1,22 +1,24 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useLayoutEffect, useState, type ChangeEvent } from "react";
 import {
   Camera01Icon,
   Cancel01Icon,
   Delete02Icon,
   Image01Icon,
   Invoice01Icon,
+  PlusSignIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import { reciboDeExemplo, type LinhaRecibo } from "../dados";
+import { categorias, reciboDeExemplo, type CategoriaId, type LinhaRecibo, type Recibo } from "../dados";
 import { useDespensa } from "../estado";
-import { campo, corCategoria, Icone, iconeCategoria, ler, numero } from "../ui";
+import { Folha } from "../folha";
+import { campo, corCategoria, Icone, iconeCategoria, ler, numero, passos } from "../ui";
 
 const passosLeitura = ["Foto recebida", "A ler o talão", "A organizar os produtos"];
 const dia = new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium", timeZone: "UTC" });
 
-type Linha = LinhaRecibo & { texto: string };
+type Linha = LinhaRecibo & { chave: string; texto: string; nova?: boolean };
 
 export function Recibos() {
   const { recibos, guardarRecibo, apagarRecibo } = useDespensa();
@@ -24,6 +26,15 @@ export function Recibos() {
   const [passo, setPasso] = useState<number | null>(null);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [erro, setErro] = useState("");
+  const [aberto, setAberto] = useState<Recibo | null>(null);
+
+  // O Next esconde o ecrã em vez de o desmontar: fechar a folha para não voltar aberta.
+  useLayoutEffect(() => () => setAberto(null), []);
+
+  function alterar(chave: string, campos: Partial<Linha>) {
+    setErro("");
+    setLinhas((atuais) => atuais.map((x) => (x.chave === chave ? { ...x, ...campos } : x)));
+  }
 
   useEffect(() => {
     if (passo === null || passo >= passosLeitura.length) return;
@@ -34,17 +45,18 @@ export function Recibos() {
   function escolher(e: ChangeEvent<HTMLInputElement>) {
     if (!e.target.files?.length) return;
     e.target.value = "";
-    setLinhas(reciboDeExemplo.linhas.map((l) => ({ ...l, texto: String(l.quantidade).replace(".", ",") })));
+    setLinhas(reciboDeExemplo.linhas.map((l) => ({ ...l, chave: l.nome, texto: String(l.quantidade).replace(".", ",") })));
     setErro("");
     setPasso(0);
   }
 
   function guardar() {
+    if (linhas.some((l) => !l.nome.trim())) return setErro("Escreva o nome de cada produto.");
     if (linhas.some((l) => !(ler(l.texto) > 0))) return setErro("Escreva a quantidade de cada produto em números.");
     guardarRecibo(
       reciboDeExemplo.loja,
       reciboDeExemplo.total,
-      linhas.map(({ texto, ...l }) => ({ ...l, quantidade: ler(texto) })),
+      linhas.map((l) => ({ nome: l.nome.trim(), categoria: l.categoria, unidade: l.unidade, quantidade: ler(l.texto) })),
     );
     setPasso(null);
   }
@@ -58,7 +70,7 @@ export function Recibos() {
         <p className="text-sm text-cinza">Leia o talão para atualizar a despensa de uma vez.</p>
       </header>
 
-      <div className="grid items-start gap-x-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-x-6 lg:grid-cols-2">
       <div>
       {passo === null && (
         <section aria-labelledby="ler" className="rounded-[28px] bg-verde p-6 text-center text-white">
@@ -107,19 +119,39 @@ export function Recibos() {
           <p className="mt-1 text-sm text-ambar">Recibo de exemplo: estes produtos não vieram da sua foto.</p>
           <ul className="mt-3 flex flex-col gap-2">
             {linhas.map((l) => (
-              <li key={l.nome} className="flex items-center gap-2 rounded-3xl bg-white p-2">
-                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${corCategoria[l.categoria]}`}>
-                  <Icone icon={iconeCategoria[l.categoria]} size={24} />
-                </span>
-                <span className="min-w-0 flex-1 font-semibold leading-snug">{l.nome}</span>
-                <input aria-label={`Quantidade de ${l.nome}`} inputMode="decimal" value={l.texto} onChange={(e) => { setErro(""); setLinhas(linhas.map((x) => (x.nome === l.nome ? { ...x, texto: e.target.value } : x))); }} className={`${campo} w-16! shrink-0 px-3 text-center`} />
-                <span className="w-6 shrink-0 text-sm text-cinza">{l.unidade}</span>
-                <button type="button" onClick={() => setLinhas(linhas.filter((x) => x.nome !== l.nome))} aria-label={`Ignorar ${l.nome}`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
-                  <Icone icon={Cancel01Icon} size={18} />
-                </button>
+              <li key={l.chave} className="rounded-3xl bg-white p-2">
+                <div className="flex items-center gap-2">
+                  <span className={`hidden size-12 shrink-0 place-items-center rounded-2xl sm:grid ${corCategoria[l.categoria]}`}>
+                    <Icone icon={iconeCategoria[l.categoria]} size={24} />
+                  </span>
+                  <input aria-label="Nome do produto" size={1} placeholder="Nome do produto" value={l.nome} onChange={(e) => alterar(l.chave, { nome: e.target.value })} className="h-11 min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2 font-semibold hover:border-linha focus:border-linha" />
+                  <input aria-label={`Quantidade de ${l.nome || "produto novo"}`} inputMode="decimal" value={l.texto} onChange={(e) => alterar(l.chave, { texto: e.target.value })} className={`${campo} w-16! shrink-0 px-2 text-center`} />
+                  <span className="w-6 shrink-0 text-sm text-cinza">{l.unidade}</span>
+                  <button type="button" onClick={() => setLinhas(linhas.filter((x) => x.chave !== l.chave))} aria-label={`Ignorar ${l.nome || "produto novo"}`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
+                    <Icone icon={Cancel01Icon} size={18} />
+                  </button>
+                </div>
+                {l.nova && (
+                  <div className="mt-2 grid grid-cols-[1fr_6rem] gap-2">
+                    <select aria-label="Categoria" value={l.categoria} onChange={(e) => alterar(l.chave, { categoria: e.target.value as CategoriaId })} className={campo}>
+                      {categorias.map((c) => (
+                        <option key={c.id} value={c.id}>{c.nome}</option>
+                      ))}
+                    </select>
+                    <select aria-label="Unidade" value={l.unidade} onChange={(e) => alterar(l.chave, { unidade: e.target.value })} className={`${campo} px-3`}>
+                      {Object.keys(passos).map((u) => (
+                        <option key={u}>{u}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
+          <button type="button" onClick={() => setLinhas([...linhas, { chave: crypto.randomUUID(), nome: "", categoria: "mercearia", quantidade: 1, unidade: "un", texto: "1", nova: true }])} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-menta text-sm font-semibold text-verde">
+            <Icone icon={PlusSignIcon} size={18} />
+            Acrescentar produto em falta
+          </button>
           <p aria-live="polite" className="mt-1 text-sm text-tomate">{erro}</p>
           <button type="button" onClick={guardar} disabled={linhas.length === 0} className="mt-2 h-12 w-full rounded-full bg-verde text-base font-semibold text-white disabled:opacity-40">
             Guardar na despensa ({numero.format(linhas.length)})
@@ -141,16 +173,19 @@ export function Recibos() {
             <ul className="mt-3 flex flex-col gap-2">
               {recibos.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 rounded-3xl bg-white p-2">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-menta text-verde">
-                    <Icone icon={Invoice01Icon} size={24} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold leading-snug">{r.loja}</span>
-                    <span className="block text-sm text-cinza">
-                      {dia.format(Date.parse(r.data))}, {r.produtos} {r.produtos === 1 ? "produto" : "produtos"}
+                  <button type="button" onClick={() => setAberto(r)} disabled={!r.linhas} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left">
+                    <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-menta text-verde">
+                      <Icone icon={Invoice01Icon} size={24} />
                     </span>
-                  </span>
-                  {r.total && <span className="shrink-0 text-sm font-bold">{r.total}</span>}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold leading-snug">{r.loja}</span>
+                      <span className="block text-sm text-cinza">
+                        {dia.format(Date.parse(r.data))}, {r.produtos} {r.produtos === 1 ? "produto" : "produtos"}
+                      </span>
+                      {r.linhas && <span className="block text-sm font-semibold text-verde">Ver produtos</span>}
+                    </span>
+                    {r.total && <span className="shrink-0 text-sm font-bold">{r.total}</span>}
+                  </button>
                   <button type="button" onClick={() => apagarRecibo(r)} aria-label={`Apagar ${r.loja} do histórico`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
                     <Icone icon={Delete02Icon} size={18} />
                   </button>
@@ -162,6 +197,20 @@ export function Recibos() {
         )}
       </section>
       </div>
+
+      {aberto?.linhas && (
+        <Folha titulo={aberto.loja} aoFechar={() => setAberto(null)}>
+          <p className="mt-1 text-sm text-cinza">{dia.format(Date.parse(aberto.data))}, {aberto.total}</p>
+          <ul className="mt-3">
+            {aberto.linhas.map((l, n) => (
+              <li key={n} className="flex justify-between gap-3 border-t border-linha py-3 first:border-t-0">
+                <span className="font-semibold">{l.nome}</span>
+                <span className="shrink-0 text-cinza tabular-nums">{numero.format(l.quantidade)} {l.unidade}</span>
+              </li>
+            ))}
+          </ul>
+        </Folha>
+      )}
     </div>
   );
 }

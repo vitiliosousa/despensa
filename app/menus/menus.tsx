@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { Fragment, useLayoutEffect, useState } from "react";
 import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -32,7 +32,7 @@ const SEGUNDA = somarDias(HOJE, -((new Date(HOJE).getUTCDay() + 6) % 7));
 export function Menus() {
   const { produtos, refeicoes, cozinhar } = useDespensa();
   const [dia, setDia] = useState(HOJE);
-  const [aberta, setAberta] = useState<{ momento: Momento; refeicao?: Refeicao } | null>(null);
+  const [aberta, setAberta] = useState<{ data: string; momento: Momento; refeicao?: Refeicao } | null>(null);
 
   // O Next esconde o ecrã em vez de o desmontar: fechar a folha para não voltar aberta.
   useLayoutEffect(() => () => setAberta(null), []);
@@ -48,7 +48,7 @@ export function Menus() {
         <p className="text-sm text-cinza">Ao marcar “Cozinhei”, os ingredientes saem da despensa.</p>
       </header>
 
-      <div className="rounded-[28px] bg-white p-3 lg:max-w-2xl">
+      <div className="rounded-[28px] bg-white p-3 lg:max-w-2xl xl:max-w-none">
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => setDia(somarDias(dia, -7))} aria-label="Semana anterior" className="grid size-11 place-items-center rounded-full bg-fundo">
             <Icone icon={ArrowLeft01Icon} />
@@ -60,7 +60,7 @@ export function Menus() {
             <Icone icon={ArrowRight01Icon} />
           </button>
         </div>
-        <div role="group" aria-label="Escolher o dia" className="mt-3 grid grid-cols-7 gap-1">
+        <div role="group" aria-label="Escolher o dia" className="mt-3 grid grid-cols-7 gap-1 xl:hidden">
           {semana.map((d) => {
             const ativo = d === dia;
             const temRefeicoes = refeicoes.some((r) => r.data === d);
@@ -75,16 +75,16 @@ export function Menus() {
         </div>
       </div>
 
-      <h2 className="mt-6 font-titulo text-xl font-bold first-letter:uppercase">{longo.format(Date.parse(dia))}</h2>
+      <h2 className="mt-6 font-titulo text-xl font-bold first-letter:uppercase xl:hidden">{longo.format(Date.parse(dia))}</h2>
 
-      <div className="grid items-start gap-x-4 lg:grid-cols-3">
+      <div className="grid items-start gap-x-4 lg:grid-cols-3 xl:hidden">
       {momentos.map((m) => {
         const doMomento = refeicoes.filter((r) => r.data === dia && r.momento === m.id);
         return (
           <section key={m.id} aria-label={m.nome} className="mt-3">
             {doMomento.map((r) => (
               <article key={r.id} className="mb-2 rounded-[28px] bg-white p-3">
-                <button type="button" onClick={() => setAberta({ momento: m.id, refeicao: r })} className="flex w-full items-center gap-3 rounded-2xl text-left">
+                <button type="button" onClick={() => setAberta({ data: dia, momento: m.id, refeicao: r })} className="flex w-full items-center gap-3 rounded-2xl text-left">
                   <span className={`grid size-14 shrink-0 place-items-center rounded-2xl ${m.cor}`}>
                     <Icone icon={m.icone} size={28} />
                   </span>
@@ -123,7 +123,7 @@ export function Menus() {
               </article>
             ))}
             {doMomento.length === 0 && (
-              <button type="button" onClick={() => setAberta({ momento: m.id })} className="flex w-full items-center gap-3 rounded-[28px] border-2 border-dashed border-linha p-3 text-left">
+              <button type="button" onClick={() => setAberta({ data: dia, momento: m.id })} className="flex w-full items-center gap-3 rounded-[28px] border-2 border-dashed border-linha p-3 text-left">
                 <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${m.cor}`}>
                   <Icone icon={m.icone} size={24} />
                 </span>
@@ -138,7 +138,60 @@ export function Menus() {
       })}
       </div>
 
-      {aberta && <FolhaRefeicao data={dia} momento={aberta.momento} refeicao={aberta.refeicao} aoFechar={() => setAberta(null)} />}
+      {/* Em ecrãs largos vê-se a semana toda de uma vez. */}
+      <div className="mt-4 hidden grid-cols-[2.5rem_repeat(7,minmax(0,1fr))] gap-2 xl:grid">
+        <span />
+        {semana.map((d) => (
+          <h2 key={d} className={`rounded-2xl py-2 text-center text-sm font-bold ${d === HOJE ? "bg-verde text-white" : ""}`}>
+            {curto.format(Date.parse(d)).replace(".", "").slice(0, 3)} {Number(d.slice(8))}
+          </h2>
+        ))}
+        {momentos.map((m) => (
+          <Fragment key={m.id}>
+            <span title={m.nome} className={`grid size-10 place-items-center self-start rounded-xl ${m.cor}`}>
+              <Icone icon={m.icone} size={20} />
+              <span className="sr-only">{m.nome}</span>
+            </span>
+            {semana.map((d) => {
+              const daCelula = refeicoes.filter((r) => r.data === d && r.momento === m.id);
+              const onde = `${m.nome}, ${longo.format(Date.parse(d))}`;
+              return (
+                <div key={d} className="flex min-h-28 flex-col gap-2">
+                  {daCelula.map((r) => (
+                    <div key={r.id} className="flex flex-1 flex-col rounded-2xl bg-white p-2">
+                      <button type="button" onClick={() => setAberta({ data: d, momento: m.id, refeicao: r })} className="flex-1 rounded-xl text-left">
+                        <span className="block text-sm font-semibold leading-snug">{r.nome}</span>
+                        {!r.cozinhada && r.ingredientes.some((i) => (produtos.find((p) => p.id === i.produtoId)?.quantidade ?? 0) < i.quantidade) && (
+                          <span className="mt-1 block text-xs font-semibold text-tomate">Falta algo</span>
+                        )}
+                      </button>
+                      {r.cozinhada ? (
+                        <span className="mt-2 flex items-center gap-1 text-xs font-semibold text-verde">
+                          <Icone icon={Tick02Icon} size={14} />
+                          Cozinhado
+                        </span>
+                      ) : (
+                        d <= HOJE && (
+                          <button type="button" onClick={() => cozinhar(r)} className="mt-2 h-9 rounded-full bg-tinta text-xs font-semibold text-white">
+                            Cozinhei
+                          </button>
+                        )
+                      )}
+                    </div>
+                  ))}
+                  {daCelula.length === 0 && (
+                    <button type="button" onClick={() => setAberta({ data: d, momento: m.id })} aria-label={`Planear ${onde}`} className="grid flex-1 place-items-center rounded-2xl border-2 border-dashed border-linha text-cinza hover:bg-white">
+                      <Icone icon={PlusSignIcon} size={18} />
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </Fragment>
+        ))}
+      </div>
+
+      {aberta && <FolhaRefeicao data={aberta.data} momento={aberta.momento} refeicao={aberta.refeicao} aoFechar={() => setAberta(null)} />}
     </div>
   );
 }

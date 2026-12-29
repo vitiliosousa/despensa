@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import {
   MinusSignIcon,
   PackageSearchIcon,
@@ -37,6 +37,14 @@ export function Despensa() {
   // null: fechada; "novo": formulário vazio; caso contrário, o id do produto aberto.
   const [aberto, setAberto] = useState<string | null>(null);
 
+  const [desceu, setDesceu] = useState(false);
+
+  useEffect(() => {
+    const aoRolar = () => setDesceu(window.scrollY > 60);
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => window.removeEventListener("scroll", aoRolar);
+  }, []);
+
   // O Next esconde o ecrã em vez de o desmontar: fechar a folha para não voltar aberta.
   useLayoutEffect(() => () => setAberto(null), []);
 
@@ -61,15 +69,19 @@ export function Despensa() {
       </label>
 
       <div className="mt-4">
-        <FiltroCategorias valor={categoria} aoMudar={setCategoria} />
-      </div>
-
-      <div role="group" aria-label="Filtrar por estado" className="sem-barra -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-1">
-        {filtros.map((f) => (
-          <button key={f.id} type="button" aria-pressed={estado === f.id} onClick={() => setEstado(f.id)} className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${estado === f.id ? "bg-tinta text-white" : "bg-white text-cinza"}`}>
-            {f.nome} <span className="tabular-nums opacity-80">{naCategoria.filter(f.inclui).length}</span>
-          </button>
-        ))}
+        <FiltroCategorias valor={categoria} aoMudar={setCategoria}>
+          {/* Só aparecem os estados que têm produtos; tocar de novo retira o filtro. */}
+          {filtros.slice(1).map((f) => {
+            const quantos = naCategoria.filter(f.inclui).length;
+            const ativo = estado === f.id;
+            if (quantos === 0 && !ativo) return null;
+            return (
+              <button key={f.id} type="button" aria-pressed={ativo} onClick={() => setEstado(ativo ? "todos" : f.id)} className={`h-11 shrink-0 rounded-full px-4 text-sm font-semibold ${ativo ? "bg-tinta text-white" : "bg-[#fdf0d5] text-ambar"}`}>
+                {f.nome} <span className="tabular-nums">{quantos}</span>
+              </button>
+            );
+          })}
+        </FiltroCategorias>
       </div>
 
       {visiveis.length === 0 ? (
@@ -117,9 +129,9 @@ export function Despensa() {
 
       {/* Flutua acima da barra, ao alcance do polegar. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-28 z-10 mx-auto flex max-w-3xl justify-end px-4 sm:px-6 lg:bottom-8 lg:left-60 lg:max-w-6xl lg:px-10">
-        <button type="button" onClick={() => setAberto("novo")} className="pointer-events-auto inline-flex h-14 items-center gap-2 rounded-full bg-verde pl-5 pr-6 font-semibold text-white shadow-lg shadow-tinta/25">
+        <button type="button" onClick={() => setAberto("novo")} aria-label="Adicionar produto" className={`pointer-events-auto inline-flex h-14 items-center justify-center gap-2 rounded-full bg-verde font-semibold text-white shadow-lg shadow-tinta/25 ${desceu ? "w-14 lg:w-auto lg:px-6" : "px-6"}`}>
           <Icone icon={PlusSignIcon} />
-          Adicionar
+          <span className={desceu ? "hidden lg:inline" : ""}>Adicionar</span>
         </button>
       </div>
 

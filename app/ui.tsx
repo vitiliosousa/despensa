@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import {
   Apple01Icon,
@@ -55,12 +56,16 @@ export function IconeProduto({ produto, size }: { produto: Produto; size: number
 export function FiltroCategorias({
   valor,
   aoMudar,
+  children,
 }: {
   valor: CategoriaId | null;
   aoMudar: (categoria: CategoriaId | null) => void;
+  /** Filtros extra, mostrados no início da mesma fila. */
+  children?: ReactNode;
 }) {
   return (
-    <div role="group" aria-label="Filtrar por categoria" className="sem-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-1">
+    <div role="group" aria-label="Filtrar produtos" className="sem-barra -mx-4 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-1 lg:flex-wrap">
+      {children}
       {[{ id: null, nome: "Tudo" }, ...categorias].map((c) => {
         const ativa = valor === c.id;
         return (

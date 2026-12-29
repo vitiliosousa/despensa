@@ -92,10 +92,10 @@ export type LinhaRecibo = {
   unidade: string;
 };
 
-export type Recibo = { id: string; loja: string; data: string; produtos: number; total?: string };
+export type Recibo = { id: string; loja: string; data: string; produtos: number; total?: string; linhas?: LinhaRecibo[] };
 
 export const recibosIniciais: Recibo[] = [
-  { id: "supermarket-123", loja: "SUPERMARKET Store #123", data: "2026-12-21", produtos: 13, total: "52,79 US$" },
+  { id: "supermarket-123", loja: "SUPERMARKET Store #123", data: "2026-12-21", produtos: 13, total: "3 350,00 MT" },
 ];
 
 /** O que a leitura simulada devolve, seja qual for a foto. */

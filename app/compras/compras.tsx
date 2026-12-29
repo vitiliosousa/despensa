@@ -103,7 +103,7 @@ export function Compras() {
         </p>
       </header>
 
-      <div className="grid items-start gap-x-6 lg:grid-cols-[2fr_3fr]">
+      <div className="grid grid-cols-1 items-start gap-x-6 lg:grid-cols-[2fr_3fr]">
       <div>
       <form onSubmit={submeter} onChange={() => setErro("")} noValidate className="rounded-[28px] bg-white p-3">
         <label className="block">
@@ -154,16 +154,24 @@ export function Compras() {
               Juntar tudo
             </button>
           </div>
-          <ul className="mt-3 flex flex-wrap gap-2">
+          <ul className="mt-3 flex flex-col gap-2">
             {sugestoes.map((p) => (
               <li key={p.id}>
-                <button type="button" onClick={() => juntar(p)} aria-label={`Juntar ${p.nome} à lista`} className="flex h-11 items-center gap-2 rounded-full bg-white pl-1.5 pr-4 text-sm font-semibold">
-                  <span className="size-8 overflow-hidden rounded-full">
-                    <IconeProduto produto={p} size={18} />
+                <button type="button" onClick={() => juntar(p)} aria-label={`Juntar ${p.nome} à lista`} className="flex w-full items-center gap-3 rounded-2xl bg-white p-2 pr-4 text-left">
+                  <span className="size-11 shrink-0 overflow-hidden rounded-xl">
+                    <IconeProduto produto={p} size={22} />
                   </span>
-                  {p.nome}
-                  {falta[p.id] && <span className="font-normal text-cinza">para os menus</span>}
-                  <Icone icon={PlusSignIcon} size={16} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold leading-snug">{p.nome}</span>
+                    <span className={`block text-sm ${p.quantidade === 0 ? "text-tomate" : "text-ambar"}`}>
+                      {falta[p.id]
+                        ? `Faltam ${numero.format(falta[p.id])} ${p.unidade} para os menus`
+                        : p.quantidade === 0
+                          ? "Acabou"
+                          : `Só ${numero.format(p.quantidade)} ${p.unidade}`}
+                    </span>
+                  </span>
+                  <Icone icon={PlusSignIcon} size={18} />
                 </button>
               </li>
             ))}

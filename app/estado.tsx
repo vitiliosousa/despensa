@@ -46,7 +46,7 @@ type Despensa = {
   avisar: (texto: string, anular?: () => void) => void;
   brevemente: (ecra: string) => () => void;
   mudar: (id: string, delta: number) => void;
-  gastar: (produto: Produto) => void;
+  gastar: (produto: Produto, quantidade?: number) => void;
   juntar: (...produtos: Produto[]) => void;
   acrescentar: (item: Omit<ItemLista, "id" | "comprado">) => void;
   marcar: (id: string) => void;
@@ -151,7 +151,7 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
       setProdutos(novos);
       // O que veio no recibo já foi comprado, por isso sai da lista.
       setLista(lista.filter((i) => !comprados.has(i.produtoId ?? "") && !nomes.has(i.nome.toLocaleLowerCase("pt"))));
-      setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: linhas.length }, ...recibos]);
+      setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: linhas.length, linhas }, ...recibos]);
       const desfazer = registar(`leu um recibo com ${linhas.length} ${linhas.length === 1 ? "produto" : "produtos"}`);
       avisar(linhas.length === 1 ? "1 produto guardado na despensa" : `${linhas.length} produtos guardados na despensa`, () => {
         desfazer();
@@ -216,8 +216,8 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
             : p,
         ),
       ),
-    gastar: (produto) => {
-      const usado = Math.min(produto.passo, produto.quantidade);
+    gastar: (produto, quantidade = produto.passo) => {
+      const usado = Math.min(quantidade, produto.quantidade);
       const somar = (delta: number) =>
         setProdutos((atuais) =>
           atuais.map((p) =>

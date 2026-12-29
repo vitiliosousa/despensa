@@ -5,10 +5,10 @@ import { Delete02Icon, ShoppingCart01Icon, Tick02Icon } from "@hugeicons/core-fr
 import { categorias, type CategoriaId, type Produto } from "../dados";
 import { useDespensa } from "../estado";
 import { Folha } from "../folha";
-import { campo, Icone, ler, passos } from "../ui";
+import { campo, Icone, ler, numero, passos } from "../ui";
 
 export function FolhaProduto({ produto, aoFechar }: { produto?: Produto; aoFechar: () => void }) {
-  const { lista, guardar, apagar, juntar, mudar, avisar } = useDespensa();
+  const { lista, guardar, apagar, juntar, gastar } = useDespensa();
   const [erro, setErro] = useState("");
   const [gasto, setGasto] = useState("");
   const [erroGasto, setErroGasto] = useState("");
@@ -38,15 +38,19 @@ export function FolhaProduto({ produto, aoFechar }: { produto?: Produto; aoFecha
     aoFechar();
   }
 
-  function gastar() {
+  function descontar(valor: number) {
+    if (!produto) return;
+    gastar(produto, valor);
+    aoFechar();
+  }
+
+  function descontarEscrito() {
     const valor = ler(gasto);
     if (!produto) return;
     if (!(valor > 0) || valor > produto.quantidade) {
-      return setErroGasto(`Escreva um número até ${String(produto.quantidade).replace(".", ",")}.`);
+      return setErroGasto(`Escreva um número até ${numero.format(produto.quantidade)}.`);
     }
-    mudar(produto.id, -valor);
-    avisar(`Gastou ${gasto.trim()} ${produto.unidade} de ${produto.nome}`);
-    aoFechar();
+    descontar(valor);
   }
 
   const naLista = produto ? lista.some((i) => i.produtoId === produto.id) : false;
@@ -55,18 +59,35 @@ export function FolhaProduto({ produto, aoFechar }: { produto?: Produto; aoFecha
     <Folha titulo={produto ? produto.nome : "Novo produto"} aoFechar={aoFechar}>
       {produto && produto.quantidade > 0 && (
         <div className="mt-4 rounded-3xl bg-menta p-4">
-          <label htmlFor="gasto" className="text-sm font-semibold text-verde">
-            Quanto gastou? ({produto.unidade})
-          </label>
+          <p className="text-sm font-semibold text-verde">
+            Quanto gastou? Há {numero.format(produto.quantidade)} {produto.unidade}.
+          </p>
+          <div className="mt-2 grid grid-cols-3 gap-2">
+            {[produto.passo, produto.passo * 2]
+              .filter((v) => v < produto.quantidade)
+              .map((v) => (
+                <button key={v} type="button" onClick={() => descontar(v)} className="h-12 rounded-full bg-white text-sm font-semibold">
+                  {numero.format(v)} {v === 1 && produto.unidade === "latas" ? "lata" : produto.unidade}
+                </button>
+              ))}
+            <button type="button" onClick={() => descontar(produto.quantidade)} className="h-12 rounded-full bg-verde text-sm font-semibold text-white">
+              Tudo
+            </button>
+          </div>
           <div className="mt-2 flex gap-2">
-            <input id="gasto" inputMode="decimal" value={gasto} onChange={(e) => { setGasto(e.target.value); setErroGasto(""); }} className={`${campo} bg-white`} />
-            <button type="button" onClick={gastar} className="h-12 shrink-0 rounded-full bg-verde px-5 text-sm font-semibold text-white">
+            <input aria-label={`Outra quantidade em ${produto.unidade}`} placeholder="Outra quantidade" inputMode="decimal" value={gasto} onChange={(e) => { setGasto(e.target.value); setErroGasto(""); }} className={`${campo} bg-white`} />
+            <button type="button" onClick={descontarEscrito} className="h-12 shrink-0 rounded-full bg-tinta px-5 text-sm font-semibold text-white">
               Gastar
             </button>
           </div>
           <p aria-live="polite" className="mt-1 text-sm text-tomate">{erroGasto}</p>
         </div>
       )}
+
+      <details open={!produto} className="group">
+        <summary className={produto ? "mt-3 flex h-12 cursor-pointer list-none items-center justify-center rounded-full border-2 border-linha text-sm font-semibold group-open:border-verde group-open:text-verde" : "hidden"}>
+          Editar produto
+        </summary>
 
       <form onSubmit={submeter} onChange={() => setErro("")} noValidate className="mt-4 grid grid-cols-2 gap-3 text-sm font-medium">
         <label className="col-span-2 grid gap-1">
@@ -106,6 +127,7 @@ export function FolhaProduto({ produto, aoFechar }: { produto?: Produto; aoFecha
           {produto ? "Guardar" : "Adicionar à despensa"}
         </button>
       </form>
+      </details>
 
       {produto && (
         <div className="mt-3 flex gap-3">

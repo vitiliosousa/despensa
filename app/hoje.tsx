@@ -109,18 +109,18 @@ export function Hoje() {
       <div className="order-5">
         <DaParaCozinhar />
       </div>
+      {porComprar.length > 0 && (
       <Link href="/compras" className="order-6 flex items-center gap-4 rounded-[28px] bg-white p-4">
         <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-menta text-verde">
           <Icone icon={ShoppingCart01Icon} size={28} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-titulo text-lg font-bold">Lista de compras</span>
-          <span className="block truncate text-sm text-cinza">
-            {porComprar.length === 0 ? "Nada por comprar" : porComprar.map((i) => i.nome).join(", ")}
-          </span>
+          <span className="block truncate text-sm text-cinza">{porComprar.map((i) => i.nome).join(", ")}</span>
         </span>
         <Icone icon={ArrowRight01Icon} />
       </Link>
+      )}
       <div className="order-7">
         <ASemana />
       </div>
