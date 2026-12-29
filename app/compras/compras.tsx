@@ -13,7 +13,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { categorias, type CategoriaId, type ItemLista } from "../dados";
 import { useDespensa } from "../estado";
-import { campo, corCategoria, Icone, iconeCategoria, IconeProduto, ler, numero, passos } from "../ui";
+import { campo, Icone, IconeProduto, ler, numero, passos } from "../ui";
 
 const igual = (a: string, b: string) => a.localeCompare(b, "pt", { sensitivity: "base" }) === 0;
 
@@ -54,42 +54,26 @@ export function Compras() {
   }
 
   function linha(item: ItemLista) {
-    const produto = produtos.find((p) => p.id === item.produtoId);
     return (
-      <li key={item.id} className="rounded-3xl bg-white p-2">
-        <div className="flex items-center gap-2">
-          <button type="button" aria-pressed={item.comprado} onClick={() => marcar(item.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left">
-            <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 ${item.comprado ? "border-verde bg-verde text-white" : "border-linha"}`}>
-              {item.comprado && <Icone icon={Tick02Icon} size={18} />}
-            </span>
-            <span className="size-12 shrink-0 overflow-hidden rounded-2xl">
-              {produto ? (
-                <IconeProduto produto={produto} size={26} />
-              ) : (
-                <span className={`grid size-full place-items-center ${corCategoria[item.categoria]}`}>
-                  <Icone icon={iconeCategoria[item.categoria]} size={26} />
-                </span>
-              )}
-            </span>
-            <span className="min-w-0">
-              <span className={`block font-semibold leading-snug ${item.comprado ? "text-cinza line-through" : ""}`}>{item.nome}</span>
-            </span>
-          </button>
-          <button type="button" onClick={() => retirar(item)} aria-label={`Retirar ${item.nome} da lista`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
-            <Icone icon={Cancel01Icon} size={18} />
-          </button>
-        </div>
-        <div className="flex items-center justify-end gap-2 pr-1">
-          <button type="button" onClick={() => mudarItem(item.id, -passos[item.unidade])} disabled={item.quantidade <= passos[item.unidade]} aria-label={`Menos ${item.nome}`} className="grid size-11 place-items-center rounded-full bg-fundo disabled:opacity-35">
-            <Icone icon={MinusSignIcon} size={18} />
-          </button>
-          <span aria-live="polite" className="min-w-16 text-center text-sm font-semibold tabular-nums">
-            {numero.format(item.quantidade)} {item.unidade}
+      <li key={item.id} className="flex items-center gap-1 rounded-3xl bg-white p-2">
+        <button type="button" aria-pressed={item.comprado} aria-label={item.comprado ? `Tirar ${item.nome} do carrinho` : `Pôr ${item.nome} no carrinho`} onClick={() => marcar(item.id)} className="grid size-11 shrink-0 place-items-center rounded-full">
+          <span className={`grid size-8 place-items-center rounded-full border-2 ${item.comprado ? "border-verde bg-verde text-white" : "border-linha"}`}>
+            {item.comprado && <Icone icon={Tick02Icon} size={18} />}
           </span>
-          <button type="button" onClick={() => mudarItem(item.id, passos[item.unidade])} aria-label={`Mais ${item.nome}`} className="grid size-11 place-items-center rounded-full bg-menta text-verde">
-            <Icone icon={PlusSignIcon} size={18} />
-          </button>
-        </div>
+        </button>
+        <span className={`min-w-0 flex-1 font-semibold leading-snug ${item.comprado ? "text-cinza line-through" : ""}`}>{item.nome}</span>
+        <button type="button" onClick={() => mudarItem(item.id, -passos[item.unidade])} disabled={item.quantidade <= passos[item.unidade]} aria-label={`Menos ${item.nome}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-fundo disabled:opacity-35">
+          <Icone icon={MinusSignIcon} size={18} />
+        </button>
+        <span aria-live="polite" className="min-w-12 shrink-0 text-center text-sm font-semibold tabular-nums">
+          {numero.format(item.quantidade)} {item.unidade}
+        </span>
+        <button type="button" onClick={() => mudarItem(item.id, passos[item.unidade])} aria-label={`Mais ${item.nome}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-menta text-verde">
+          <Icone icon={PlusSignIcon} size={18} />
+        </button>
+        <button type="button" onClick={() => retirar(item)} aria-label={`Retirar ${item.nome} da lista`} className="grid size-9 shrink-0 place-items-center rounded-full text-cinza">
+          <Icone icon={Cancel01Icon} size={18} />
+        </button>
       </li>
     );
   }
@@ -207,7 +191,7 @@ export function Compras() {
         <section aria-labelledby="carrinho" className="mt-6">
           <h2 id="carrinho" className="font-titulo text-xl font-bold">No carrinho</h2>
           <ul className="mt-3 flex flex-col gap-2">{comprados.map(linha)}</ul>
-          <button type="button" onClick={arrumar} className="mt-3 h-12 w-full rounded-full bg-tinta text-base font-semibold text-white">
+          <button type="button" onClick={arrumar} className="sticky bottom-28 z-10 mt-3 h-12 w-full rounded-full bg-tinta text-base font-semibold text-white shadow-lg shadow-tinta/25 lg:bottom-6">
             Guardar na despensa ({comprados.length})
           </button>
         </section>

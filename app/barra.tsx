@@ -18,6 +18,7 @@ import { Icone } from "./ui";
 export function Barra() {
   const caminho = usePathname();
   const { aviso, lista } = useDespensa();
+  const porComprar = lista.filter((i) => !i.comprado).length;
   const ligacao = (href: string) => ({
     href,
     "aria-current": caminho === href ? ("page" as const) : undefined,
@@ -60,8 +61,8 @@ export function Barra() {
         <Link {...ligacao("/compras")}>
           <Icone icon={ShoppingCart01Icon} />
           Compras
-          {lista.length > 0 && (
-            <span className="absolute -top-1 right-3 grid size-5 place-items-center rounded-full bg-tomate text-[0.65rem] font-bold text-white lg:static lg:ml-auto lg:size-6 lg:text-xs">{lista.length}</span>
+          {porComprar > 0 && (
+            <span className="absolute -top-1 right-3 grid size-5 place-items-center rounded-full bg-tomate text-[0.65rem] font-bold text-white lg:static lg:ml-auto lg:size-6 lg:text-xs">{porComprar}</span>
           )}
         </Link>
         <Link {...ligacao("/menus")}>

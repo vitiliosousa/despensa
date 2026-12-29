@@ -5,7 +5,7 @@ import { Cancel01Icon, ChefHatIcon, Delete02Icon, PlusSignIcon } from "@hugeicon
 import type { Momento, Prato, Refeicao } from "../dados";
 import { useDespensa } from "../estado";
 import { Folha } from "../folha";
-import { campo, Icone, ler } from "../ui";
+import { campo, Icone, ler, numero } from "../ui";
 import { momentos } from "./menus";
 
 type Linha = { chave: string; produtoId: string; quantidade: string };
@@ -98,9 +98,13 @@ export function FolhaRefeicao({
               );
             })}
           </ul>
-          <p className="mt-4 text-sm font-semibold">Ou escreva um prato</p>
         </section>
       )}
+
+      <details open={!!refeicao || pratos.length === 0} className="group">
+        <summary className={!refeicao && pratos.length > 0 ? "mt-3 flex h-12 cursor-pointer list-none items-center justify-center rounded-full border-2 border-linha text-sm font-semibold group-open:border-verde group-open:text-verde" : "hidden"}>
+          Escrever outro prato
+        </summary>
 
       <form onSubmit={submeter} noValidate className="mt-4 grid gap-3 text-sm font-medium">
         <label className="grid gap-1">
@@ -119,9 +123,12 @@ export function FolhaRefeicao({
         <fieldset className="grid gap-2">
           <legend className="mb-1">Ingredientes da despensa</legend>
           {linhas.map((l, n) => {
-            const unidade = produtos.find((p) => p.id === l.produtoId)?.unidade;
+            const produto = produtos.find((p) => p.id === l.produtoId);
+            const unidade = produto?.unidade;
+            const naoChega = produto && !refeicao?.cozinhada && ler(l.quantidade) > produto.quantidade;
             return (
-              <div key={l.chave} className="flex items-center gap-2">
+              <div key={l.chave}>
+              <div className="flex items-center gap-2">
                 <select aria-label={`Ingrediente ${n + 1}`} value={l.produtoId} onChange={(e) => mudarLinha(l.chave, { produtoId: e.target.value })} className={`${campo} flex-1 px-3`}>
                   <option value="">Escolher</option>
                   {produtos
@@ -135,6 +142,8 @@ export function FolhaRefeicao({
                 <button type="button" onClick={() => setLinhas(linhas.filter((x) => x.chave !== l.chave))} aria-label={`Retirar ingrediente ${n + 1}`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
                   <Icone icon={Cancel01Icon} size={18} />
                 </button>
+              </div>
+              {naoChega && <p className="mt-1 text-tomate">Só há {numero.format(produto.quantidade)} {produto.unidade} em casa.</p>}
               </div>
             );
           })}
@@ -154,6 +163,7 @@ export function FolhaRefeicao({
           {refeicao ? "Guardar" : "Juntar ao menu"}
         </button>
       </form>
+      </details>
 
       {refeicao && (
         <button type="button" onClick={() => { apagarRefeicao(refeicao); aoFechar(); }} className="mx-auto mt-3 flex h-12 items-center gap-2 px-4 text-sm font-semibold text-tomate">

@@ -35,13 +35,10 @@ export function Casa() {
       <header className="py-4">
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">A minha casa</h1>
         <p className="text-sm text-cinza">{membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}</p>
+        <p className="mt-1 text-sm text-ambar">Demonstração: ainda não há contas e nada é partilhado entre telemóveis.</p>
       </header>
 
-      <p className="rounded-3xl bg-[#fdf0d5] p-4 text-sm text-ambar">
-        Demonstração: os membros são exemplos. Ainda não há contas, por isso nada é partilhado entre telemóveis.
-      </p>
-
-      <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <div>
           <section aria-labelledby="membros">
             <h2 id="membros" className="font-titulo text-xl font-bold">Membros</h2>
@@ -65,7 +62,12 @@ export function Casa() {
             </ul>
           </section>
 
-          <form onSubmit={submeter} noValidate className="mt-3 rounded-[28px] bg-white p-3">
+          <details className="group mt-3">
+            <summary className="flex h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-full bg-menta text-sm font-semibold text-verde">
+              <Icone icon={PlusSignIcon} size={18} />
+              Juntar pessoa
+            </summary>
+          <form onSubmit={submeter} noValidate className="mt-2 rounded-[28px] bg-white p-3">
             <label className="block">
               <span className="sr-only">Nome da pessoa</span>
               <input value={nome} onChange={(e) => { setNome(e.target.value); setErro(""); }} placeholder="Nome da pessoa" className={campo} />
@@ -86,6 +88,7 @@ export function Casa() {
             </div>
             <p aria-live="polite" className="px-1 text-sm text-tomate">{erro}</p>
           </form>
+          </details>
 
           <a href={`https://wa.me/?text=${encodeURIComponent(convite)}`} target="_blank" rel="noreferrer" className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full border-2 border-verde font-semibold text-verde">
             <Icone icon={WhatsappIcon} size={20} />
