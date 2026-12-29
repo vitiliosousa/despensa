@@ -1,0 +1,129 @@
+"use client";
+
+import { useLayoutEffect, useState } from "react";
+import {
+  MinusSignIcon,
+  PackageSearchIcon,
+  PlusSignIcon,
+  Search01Icon,
+} from "@hugeicons/core-free-icons";
+import { categorias, HOJE, type CategoriaId, type Produto } from "../dados";
+import { useDespensa } from "../estado";
+import { FiltroCategorias, Icone, IconeProduto, numero } from "../ui";
+import { FolhaProduto } from "./folha";
+
+type Estado = "todos" | "acabar" | "expirar" | "esgotados";
+
+const DIAS_DE_AVISO = 7;
+const dia = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" });
+
+function aExpirar(p: Produto) {
+  if (!p.validade || p.quantidade === 0) return false;
+  return (Date.parse(p.validade) - Date.parse(HOJE)) / 86_400_000 <= DIAS_DE_AVISO;
+}
+
+const filtros: { id: Estado; nome: string; inclui: (p: Produto) => boolean; vazio: string }[] = [
+  { id: "todos", nome: "Todos", inclui: () => true, vazio: "A despensa está vazia. Toque em “Adicionar” para começar." },
+  { id: "acabar", nome: "A acabar", inclui: (p) => p.quantidade > 0 && p.quantidade <= p.minimo, vazio: "Nada está quase no fim." },
+  { id: "expirar", nome: "A expirar", inclui: aExpirar, vazio: `Nada expira nos próximos ${DIAS_DE_AVISO} dias. Junte a validade ao editar um produto.` },
+  { id: "esgotados", nome: "Esgotados", inclui: (p) => p.quantidade === 0, vazio: "Nada esgotado." },
+];
+
+export function Despensa() {
+  const { produtos, mudar } = useDespensa();
+  const [categoria, setCategoria] = useState<CategoriaId | null>(null);
+  const [estado, setEstado] = useState<Estado>("todos");
+  const [procura, setProcura] = useState("");
+  // null: fechada; "novo": formulário vazio; caso contrário, o id do produto aberto.
+  const [aberto, setAberto] = useState<string | null>(null);
+
+  // O Next esconde o ecrã em vez de o desmontar: fechar a folha para não voltar aberta.
+  useLayoutEffect(() => () => setAberto(null), []);
+
+  const termo = procura.trim().toLocaleLowerCase("pt");
+  const filtro = filtros.find((f) => f.id === estado)!;
+  const naCategoria = produtos.filter((p) => !categoria || p.categoria === categoria);
+  const visiveis = naCategoria.filter((p) => filtro.inclui(p) && p.nome.toLocaleLowerCase("pt").includes(termo));
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-48 sm:px-6">
+      <header className="py-4">
+        <div>
+          <h1 className="font-titulo text-[2rem] font-bold leading-tight">Despensa</h1>
+          <p className="text-sm text-cinza">{produtos.length} produtos em casa</p>
+        </div>
+      </header>
+
+      <label className="flex h-14 items-center gap-3 rounded-full bg-white px-5 text-cinza focus-within:outline-2 focus-within:outline-verde">
+        <Icone icon={Search01Icon} />
+        <span className="sr-only">Procurar produto</span>
+        <input type="search" value={procura} onChange={(e) => setProcura(e.target.value)} placeholder="Procurar produto" className="w-full bg-transparent text-base text-tinta outline-none placeholder:text-cinza" />
+      </label>
+
+      <div className="mt-4">
+        <FiltroCategorias valor={categoria} aoMudar={setCategoria} />
+      </div>
+
+      <div role="group" aria-label="Filtrar por estado" className="sem-barra -mx-4 mt-2 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-1">
+        {filtros.map((f) => (
+          <button key={f.id} type="button" aria-pressed={estado === f.id} onClick={() => setEstado(f.id)} className={`h-10 shrink-0 rounded-full px-4 text-sm font-semibold ${estado === f.id ? "bg-tinta text-white" : "bg-white text-cinza"}`}>
+            {f.nome} <span className="tabular-nums opacity-80">{naCategoria.filter(f.inclui).length}</span>
+          </button>
+        ))}
+      </div>
+
+      {visiveis.length === 0 ? (
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center text-cinza">
+          <Icone icon={PackageSearchIcon} size={40} />
+          <p>{termo ? `Nenhum produto com “${procura.trim()}”.` : filtro.vazio}</p>
+        </div>
+      ) : (
+        categorias.map((c) => {
+          const doGrupo = visiveis.filter((p) => p.categoria === c.id);
+          if (doGrupo.length === 0) return null;
+          return (
+            <section key={c.id} aria-labelledby={`grupo-${c.id}`} className="mt-6">
+              <h2 id={`grupo-${c.id}`} className="font-titulo text-lg font-bold">
+                {c.nome}
+              </h2>
+              <ul className="mt-2 flex flex-col gap-2">
+                {doGrupo.map((p) => (
+                  <li key={p.id} className="flex items-center gap-2 rounded-3xl bg-white p-2 pr-3">
+                    <button type="button" onClick={() => setAberto(p.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left">
+                      <span className="size-14 shrink-0 overflow-hidden rounded-2xl">
+                        <IconeProduto produto={p} size={28} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-semibold leading-snug">{p.nome}</span>
+                        <span className={`block text-sm tabular-nums ${p.quantidade === 0 ? "font-semibold text-tomate" : p.quantidade <= p.minimo || aExpirar(p) ? "font-semibold text-ambar" : "text-cinza"}`}>
+                          {p.quantidade === 0 ? "Esgotado" : `${numero.format(p.quantidade)} ${p.unidade}`}
+                          {p.validade && p.quantidade > 0 && `, validade ${dia.format(Date.parse(p.validade))}`}
+                        </span>
+                      </span>
+                    </button>
+                    <button type="button" onClick={() => mudar(p.id, -p.passo)} disabled={p.quantidade === 0} aria-label={`Gastar ${p.nome}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-fundo disabled:opacity-35">
+                      <Icone icon={MinusSignIcon} size={18} />
+                    </button>
+                    <button type="button" onClick={() => mudar(p.id, p.passo)} aria-label={`Repor ${p.nome}`} className="grid size-11 shrink-0 place-items-center rounded-full bg-menta text-verde">
+                      <Icone icon={PlusSignIcon} size={18} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })
+      )}
+
+      {/* Flutua acima da barra, ao alcance do polegar. */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-28 z-10 mx-auto flex max-w-3xl justify-end px-4 sm:px-6">
+        <button type="button" onClick={() => setAberto("novo")} className="pointer-events-auto inline-flex h-14 items-center gap-2 rounded-full bg-verde pl-5 pr-6 font-semibold text-white shadow-lg shadow-tinta/25">
+          <Icone icon={PlusSignIcon} />
+          Adicionar
+        </button>
+      </div>
+
+      {aberto && <FolhaProduto key={aberto} produto={produtos.find((p) => p.id === aberto)} aoFechar={() => setAberto(null)} />}
+    </div>
+  );
+}
