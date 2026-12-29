@@ -7,11 +7,11 @@ import {
   Camera01Icon,
   ChefHatIcon,
   PlusSignIcon,
-  ShoppingBasket01Icon,
   ShoppingCart01Icon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
 import { HOJE } from "./dados";
+import logo from "./icon.svg";
 import { useDespensa } from "./estado";
 import { Icone, IconeProduto, numero } from "./ui";
 
@@ -25,9 +25,7 @@ export function Hoje() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6">
       <header className="flex items-center gap-3 py-4">
-        <span className="grid size-12 place-items-center rounded-2xl bg-verde text-white">
-          <Icone icon={ShoppingBasket01Icon} size={26} />
-        </span>
+        <Image src={logo} alt="" width={48} height={48} />
         <div>
           <p className="text-sm text-cinza">Terça-feira, 29 de dezembro</p>
           <h1 className="font-titulo text-xl font-bold">A minha despensa</h1>
