@@ -57,7 +57,7 @@ export function Gastos() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="flex items-center gap-3 py-4">
-        <Link href="/recibos" aria-label="Voltar aos recibos" className="grid size-11 shrink-0 place-items-center rounded-full bg-white">
+        <Link href="/recibos" aria-label="Voltar aos recibos" className="grid size-11 shrink-0 place-items-center rounded-full bg-white lg:hidden">
           <Icone icon={ArrowLeft01Icon} />
         </Link>
         <div>

@@ -10,6 +10,7 @@ import {
   PackageIcon,
   ShoppingCart01Icon,
   UserGroupIcon,
+  Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { useDespensa } from "./estado";
 import logo from "./icon.svg";
@@ -68,6 +69,10 @@ export function Barra() {
         <Link {...ligacao("/menus")}>
           <Icone icon={Calendar03Icon} />
           Menus
+        </Link>
+        <Link href="/gastos" aria-current={caminho === "/gastos" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:flex ${caminho === "/gastos" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
+          <Icone icon={Wallet01Icon} />
+          Gastos
         </Link>
         <Link href="/casa" aria-current={caminho === "/casa" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:mt-auto lg:flex ${caminho === "/casa" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
           <Icone icon={UserGroupIcon} />
