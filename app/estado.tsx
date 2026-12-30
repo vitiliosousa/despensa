@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import {
   atividadeInicial,
+  casaDeExemplo,
   EU,
   HOJE,
   membrosIniciais,
@@ -48,7 +49,9 @@ type Despensa = {
   cozinhar: (refeicao: Refeicao) => void;
   aviso: Aviso | null;
   avisar: (texto: string, anular?: () => void) => void;
-  brevemente: (ecra: string) => () => void;
+  nomeCasa: string;
+  /** Primeira utilização: dá nome à casa e junta os produtos que ainda não existem. */
+  comecar: (nomeCasa: string, escolhidos: { nome: string; categoria: CategoriaId; unidade: string }[]) => void;
   mudar: (id: string, delta: number) => void;
   gastar: (produto: Produto, quantidade?: number) => void;
   juntar: (...produtos: Produto[]) => void;
@@ -79,6 +82,7 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
   const [orcamento, definirOrcamento] = useState(12000);
   const [pratos, setPratos] = useState(pratosIniciais);
   const [membros, setMembros] = useState(membrosIniciais);
+  const [nomeCasa, setNomeCasa] = useState(casaDeExemplo.nome);
   const [atividade, setAtividade] = useState(atividadeInicial);
 
   /** Regista o que fez quem está a usar a app. Devolve como apagar o registo, para o "Anular". */
@@ -221,7 +225,12 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
       });
     },
     avisar,
-    brevemente: (ecra) => () => avisar(`O ecrã ${ecra} é o próximo passo`),
+    nomeCasa,
+    comecar: (nome, escolhidos) => {
+      setNomeCasa(nome);
+      const novos = escolhidos.filter((e) => !produtos.some((p) => p.nome.localeCompare(e.nome, "pt", { sensitivity: "base" }) === 0));
+      setProdutos([...produtos, ...novos.map((e) => ({ ...e, id: crypto.randomUUID(), quantidade: 1, passo: passos[e.unidade], minimo: passos[e.unidade] }))]);
+    },
     mudar: (id, delta) =>
       setProdutos((atuais) =>
         atuais.map((p) =>

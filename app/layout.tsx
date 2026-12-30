@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
-import { Barra } from "./barra";
+import { Conteudo } from "./conteudo";
 import { EstadoDespensa } from "./estado";
 import "./globals.css";
 
@@ -24,8 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt" className={`${titulo.variable} ${texto.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="flex min-h-full flex-col">
         <EstadoDespensa>
-          <main className="flex-1 lg:pl-60">{children}</main>
-          <Barra />
+          <Conteudo>{children}</Conteudo>
         </EstadoDespensa>
       </body>
     </html>

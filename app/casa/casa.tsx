@@ -1,18 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Cancel01Icon, Logout03Icon, PlusSignIcon, WhatsappIcon } from "@hugeicons/core-free-icons";
-import { EU, type Papel } from "../dados";
+import { casaDeExemplo, EU, type Papel } from "../dados";
 import { useDespensa } from "../estado";
 import { campo, Icone } from "../ui";
 
 const papeis: Record<Papel, string> = { gere: "Gere a casa", ajuda: "Consulta e marca" };
 const cores = ["bg-verde text-white", "bg-[#fdf0d5] text-[#8a5300]", "bg-[#dff0fb] text-[#0b5c86]", "bg-[#ede7fb] text-[#56399c]"];
 
-const convite = "Vamos organizar a despensa de casa em conjunto? Estou a experimentar uma app para isso.";
+const convite = `Vamos organizar a despensa de casa em conjunto? O código da nossa casa é ${casaDeExemplo.codigo}.`;
 
 export function Casa() {
-  const { membros, atividade, juntarMembro, retirarMembro, brevemente } = useDespensa();
+  const { membros, atividade, juntarMembro, retirarMembro, nomeCasa } = useDespensa();
+  const router = useRouter();
   const [nome, setNome] = useState("");
   const [papel, setPapel] = useState<Papel>("ajuda");
   const [erro, setErro] = useState("");
@@ -34,7 +36,7 @@ export function Casa() {
     <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="py-4">
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">A minha casa</h1>
-        <p className="text-sm text-cinza">{membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}</p>
+        <p className="text-sm text-cinza">{nomeCasa}, {membros.length} {membros.length === 1 ? "pessoa" : "pessoas"}</p>
         <p className="mt-1 text-sm text-ambar">Demonstração: ainda não há contas e nada é partilhado entre telemóveis.</p>
       </header>
 
@@ -94,6 +96,9 @@ export function Casa() {
             <Icone icon={WhatsappIcon} size={20} />
             Convidar por WhatsApp
           </a>
+          <p className="mt-2 text-center text-sm text-cinza">
+            Código da casa: <strong className="text-tinta">{casaDeExemplo.codigo}</strong>
+          </p>
         </div>
 
         <div>
@@ -117,7 +122,7 @@ export function Casa() {
             </ul>
           </section>
 
-          <button type="button" onClick={brevemente("de login")} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white font-semibold text-tomate">
+          <button type="button" onClick={() => router.push("/entrar")} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white font-semibold text-tomate">
             <Icone icon={Logout03Icon} size={20} />
             Sair
           </button>

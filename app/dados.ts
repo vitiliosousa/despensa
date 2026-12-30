@@ -151,6 +151,26 @@ export const atividadeInicial: Atividade[] = [
   { id: "a2", membroId: "joao", texto: "gastou 2 un de Ovos grandes", quando: "Ontem, 19:15" },
 ];
 
+export const casaDeExemplo = { nome: "Casa de exemplo", codigo: "MAPUTO-4821" };
+
+/** Produtos comuns, para quem começa uma despensa do zero. */
+export const produtosComuns: { nome: string; categoria: CategoriaId; unidade: string }[] = [
+  { nome: "Arroz", categoria: "mercearia", unidade: "kg" },
+  { nome: "Farinha de milho", categoria: "mercearia", unidade: "kg" },
+  { nome: "Óleo alimentar", categoria: "mercearia", unidade: "L" },
+  { nome: "Açúcar", categoria: "mercearia", unidade: "kg" },
+  { nome: "Sal", categoria: "mercearia", unidade: "kg" },
+  { nome: "Feijão", categoria: "mercearia", unidade: "kg" },
+  { nome: "Cebola", categoria: "frescos", unidade: "kg" },
+  { nome: "Tomate", categoria: "frescos", unidade: "kg" },
+  { nome: "Batata", categoria: "frescos", unidade: "kg" },
+  { nome: "Ovos grandes", categoria: "frescos", unidade: "un" },
+  { nome: "Peito de frango", categoria: "talho", unidade: "un" },
+  { nome: "Leite", categoria: "laticinios", unidade: "L" },
+  { nome: "Sabão", categoria: "higiene", unidade: "un" },
+  { nome: "Papel higiénico", categoria: "higiene", unidade: "un" },
+];
+
 export const categorias: { id: CategoriaId; nome: string }[] = [
   { id: "mercearia", nome: "Mercearia" },
   { id: "frescos", nome: "Frescos" },
