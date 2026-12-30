@@ -30,6 +30,11 @@ export const corCategoria: Record<CategoriaId, string> = {
 
 export const numero = new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2 });
 
+/** 1240 → "1 240 MT"; só mostra cêntimos quando existem. */
+export function meticais(valor: number) {
+  return `${new Intl.NumberFormat("pt-PT", { maximumFractionDigits: 2, useGrouping: "always" }).format(valor)} MT`;
+}
+
 export const passos: Record<string, number> = { un: 1, latas: 1, kg: 0.25, g: 100, L: 1, ml: 100 };
 
 export const campo = "h-12 w-full min-w-0 rounded-2xl border border-linha bg-fundo px-4 text-base text-tinta";

@@ -10,7 +10,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HOJE, somarDias, type Prato } from "./dados";
 import { useDespensa } from "./estado";
-import { Icone, IconeProduto, numero } from "./ui";
+import { Orcamento, totalDoMes } from "./gastos/comum";
+import { Icone, IconeProduto, meticais, numero } from "./ui";
 
 const diaCurto = new Intl.DateTimeFormat("pt-PT", { weekday: "short", timeZone: "UTC" });
 const diaLongo = new Intl.DateTimeFormat("pt-PT", { weekday: "long", timeZone: "UTC" });
@@ -139,6 +140,22 @@ export function ASemana() {
           );
         })}
       </span>
+    </Link>
+  );
+}
+
+export function GastosDoMes() {
+  const { recibos, orcamento } = useDespensa();
+  const gasto = totalDoMes(recibos, HOJE.slice(0, 7));
+
+  return (
+    <Link href="/gastos" className="block rounded-[28px] bg-white p-4">
+      <span className="flex items-center justify-between">
+        <span className="font-titulo text-lg font-bold">Gastos do mês</span>
+        <Icone icon={ArrowRight01Icon} />
+      </span>
+      <span className="block font-titulo text-2xl font-bold">{meticais(gasto)}</span>
+      <Orcamento gasto={gasto} orcamento={orcamento} />
     </Link>
   );
 }

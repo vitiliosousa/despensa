@@ -11,7 +11,7 @@ import {
   Tick02Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
-import { ASemana, DaParaCozinhar, GasteiHoje } from "./blocos";
+import { ASemana, DaParaCozinhar, GasteiHoje, GastosDoMes } from "./blocos";
 import { HOJE } from "./dados";
 import logo from "./icon.svg";
 import { useDespensa } from "./estado";
@@ -123,6 +123,9 @@ export function Hoje() {
       )}
       <div className="order-7">
         <ASemana />
+      </div>
+      <div className="order-8">
+        <GastosDoMes />
       </div>
       </div>
       </div>

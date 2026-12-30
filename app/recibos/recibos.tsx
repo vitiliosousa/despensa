@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useState, type ChangeEvent } from "react";
+import Link from "next/link";
 import {
+  ArrowRight01Icon,
   Camera01Icon,
   Cancel01Icon,
   Delete02Icon,
@@ -9,19 +11,21 @@ import {
   Invoice01Icon,
   PlusSignIcon,
   Tick02Icon,
+  Wallet01Icon,
 } from "@hugeicons/core-free-icons";
 import { categorias, reciboDeExemplo, type CategoriaId, type LinhaRecibo, type Recibo } from "../dados";
 import { useDespensa } from "../estado";
 import { Folha } from "../folha";
-import { campo, corCategoria, Icone, iconeCategoria, ler, numero, passos } from "../ui";
+import { campo, corCategoria, Icone, iconeCategoria, ler, meticais, numero, passos } from "../ui";
 
 const passosLeitura = ["Foto recebida", "A ler o talão", "A organizar os produtos"];
 const dia = new Intl.DateTimeFormat("pt-PT", { dateStyle: "medium", timeZone: "UTC" });
 
-type Linha = LinhaRecibo & { chave: string; texto: string; nova?: boolean };
+type Linha = LinhaRecibo & { chave: string; texto: string; textoPreco: string; nova?: boolean };
 
 export function Recibos() {
-  const { recibos, guardarRecibo, apagarRecibo } = useDespensa();
+  const { recibos: despesas, guardarRecibo, apagarRecibo } = useDespensa();
+  const recibos = despesas.filter((r) => !r.manual);
   // null: à espera de foto; 0 a 2: a ler; 3: a rever.
   const [passo, setPasso] = useState<number | null>(null);
   const [linhas, setLinhas] = useState<Linha[]>([]);
@@ -45,7 +49,7 @@ export function Recibos() {
   function escolher(e: ChangeEvent<HTMLInputElement>) {
     if (!e.target.files?.length) return;
     e.target.value = "";
-    setLinhas(reciboDeExemplo.linhas.map((l) => ({ ...l, chave: l.nome, texto: String(l.quantidade).replace(".", ",") })));
+    setLinhas(reciboDeExemplo.linhas.map((l) => ({ ...l, chave: l.nome, texto: String(l.quantidade).replace(".", ","), textoPreco: String(l.preco) })));
     setErro("");
     setPasso(0);
   }
@@ -55,8 +59,7 @@ export function Recibos() {
     if (linhas.some((l) => !(ler(l.texto) > 0))) return setErro("Escreva a quantidade de cada produto em números.");
     guardarRecibo(
       reciboDeExemplo.loja,
-      reciboDeExemplo.total,
-      linhas.map((l) => ({ nome: l.nome.trim(), categoria: l.categoria, unidade: l.unidade, quantidade: ler(l.texto) })),
+      linhas.map((l) => ({ nome: l.nome.trim(), categoria: l.categoria, unidade: l.unidade, quantidade: ler(l.texto), preco: ler(l.textoPreco) || 0 })),
     );
     setPasso(null);
   }
@@ -69,6 +72,14 @@ export function Recibos() {
         <h1 className="font-titulo text-[2rem] font-bold leading-tight">Recibos</h1>
         <p className="text-sm text-cinza">Leia o talão para atualizar a despensa de uma vez.</p>
       </header>
+
+      <Link href="/gastos" className="mb-4 flex items-center gap-3 rounded-3xl bg-white p-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-menta text-verde">
+          <Icone icon={Wallet01Icon} size={24} />
+        </span>
+        <span className="min-w-0 flex-1 font-semibold">Ver os gastos do mês</span>
+        <Icone icon={ArrowRight01Icon} />
+      </Link>
 
       <div className="grid grid-cols-1 items-start gap-x-6 lg:grid-cols-2">
       <div>
@@ -114,7 +125,7 @@ export function Recibos() {
         <section aria-labelledby="rever">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="rever" className="font-titulo text-xl font-bold">Confirme os produtos</h2>
-            <span className="text-sm font-semibold">{reciboDeExemplo.total}</span>
+            <span className="text-sm font-semibold tabular-nums">{meticais(linhas.reduce((soma, l) => soma + (ler(l.textoPreco) || 0), 0))}</span>
           </div>
           <p className="mt-1 text-sm text-ambar">Recibo de exemplo: estes produtos não vieram da sua foto.</p>
           <ul className="mt-3 flex flex-col gap-2">
@@ -132,7 +143,7 @@ export function Recibos() {
                   </button>
                 </div>
                 {l.nova && (
-                  <div className="mt-2 grid grid-cols-[1fr_6rem] gap-2">
+                  <div className="mt-2 grid grid-cols-[minmax(0,1fr)_5rem_6rem] gap-2">
                     <select aria-label="Categoria" value={l.categoria} onChange={(e) => alterar(l.chave, { categoria: e.target.value as CategoriaId })} className={campo}>
                       {categorias.map((c) => (
                         <option key={c.id} value={c.id}>{c.nome}</option>
@@ -143,12 +154,13 @@ export function Recibos() {
                         <option key={u}>{u}</option>
                       ))}
                     </select>
+                    <input aria-label="Preço em meticais" placeholder="MT" inputMode="decimal" value={l.textoPreco} onChange={(e) => alterar(l.chave, { textoPreco: e.target.value })} className={`${campo} px-3`} />
                   </div>
                 )}
               </li>
             ))}
           </ul>
-          <button type="button" onClick={() => setLinhas([...linhas, { chave: crypto.randomUUID(), nome: "", categoria: "mercearia", quantidade: 1, unidade: "un", texto: "1", nova: true }])} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-menta text-sm font-semibold text-verde">
+          <button type="button" onClick={() => setLinhas([...linhas, { chave: crypto.randomUUID(), nome: "", categoria: "mercearia", quantidade: 1, unidade: "un", texto: "1", preco: 0, textoPreco: "", nova: true }])} className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-menta text-sm font-semibold text-verde">
             <Icone icon={PlusSignIcon} size={18} />
             Acrescentar produto em falta
           </button>
@@ -184,7 +196,7 @@ export function Recibos() {
                       </span>
                       {r.linhas && <span className="block text-sm font-semibold text-verde">Ver produtos</span>}
                     </span>
-                    {r.total && <span className="shrink-0 text-sm font-bold">{r.total}</span>}
+                    <span className="shrink-0 text-sm font-bold">{meticais(r.total)}</span>
                   </button>
                   <button type="button" onClick={() => apagarRecibo(r)} aria-label={`Apagar ${r.loja} do histórico`} className="grid size-11 shrink-0 place-items-center rounded-full text-cinza">
                     <Icone icon={Delete02Icon} size={18} />
@@ -200,12 +212,13 @@ export function Recibos() {
 
       {aberto?.linhas && (
         <Folha titulo={aberto.loja} aoFechar={() => setAberto(null)}>
-          <p className="mt-1 text-sm text-cinza">{dia.format(Date.parse(aberto.data))}, {aberto.total}</p>
+          <p className="mt-1 text-sm text-cinza">{dia.format(Date.parse(aberto.data))}, {meticais(aberto.total)}</p>
           <ul className="mt-3">
             {aberto.linhas.map((l, n) => (
               <li key={n} className="flex justify-between gap-3 border-t border-linha py-3 first:border-t-0">
                 <span className="font-semibold">{l.nome}</span>
-                <span className="shrink-0 text-cinza tabular-nums">{numero.format(l.quantidade)} {l.unidade}</span>
+                <span className="ml-auto shrink-0 text-cinza tabular-nums">{numero.format(l.quantidade)} {l.unidade}</span>
+                <span className="w-20 shrink-0 text-right font-semibold tabular-nums">{meticais(l.preco)}</span>
               </li>
             ))}
           </ul>

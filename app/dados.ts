@@ -90,24 +90,47 @@ export type LinhaRecibo = {
   categoria: CategoriaId;
   quantidade: number;
   unidade: string;
+  /** Quanto custou a linha toda, em meticais. */
+  preco: number;
 };
 
-export type Recibo = { id: string; loja: string; data: string; produtos: number; total?: string; linhas?: LinhaRecibo[] };
+export type Recibo = {
+  id: string;
+  loja: string;
+  data: string;
+  produtos: number;
+  /** Em meticais. */
+  total: number;
+  porCategoria: Partial<Record<CategoriaId, number>>;
+  linhas?: LinhaRecibo[];
+  /** Despesa escrita à mão, sem talão. */
+  manual?: boolean;
+};
 
 export const recibosIniciais: Recibo[] = [
-  { id: "supermarket-123", loja: "SUPERMARKET Store #123", data: "2026-12-21", produtos: 13, total: "3 350,00 MT" },
+  { id: "supermarket-123", loja: "SUPERMARKET Store #123", data: "2026-12-21", produtos: 13, total: 3350, porCategoria: { mercearia: 1450, talho: 780, frescos: 620, higiene: 300, laticinios: 200 } },
+  { id: "talho-dezembro", loja: "Talho do bairro", data: "2026-12-15", produtos: 0, total: 1600, porCategoria: { talho: 1600 }, manual: true },
+  { id: "mercado-dezembro", loja: "Mercado do bairro", data: "2026-12-08", produtos: 0, total: 1850, porCategoria: { frescos: 1850 }, manual: true },
+];
+
+/** Totais de exemplo dos meses anteriores (aaaa-mm). */
+export const mesesAnteriores: { mes: string; total: number }[] = [
+  { mes: "2026-07", total: 9800 },
+  { mes: "2026-08", total: 11200 },
+  { mes: "2026-09", total: 10400 },
+  { mes: "2026-10", total: 12100 },
+  { mes: "2026-11", total: 8900 },
 ];
 
 /** O que a leitura simulada devolve, seja qual for a foto. */
-export const reciboDeExemplo: { loja: string; total: string; linhas: LinhaRecibo[] } = {
+export const reciboDeExemplo: { loja: string; linhas: LinhaRecibo[] } = {
   loja: "Recibo de exemplo",
-  total: "1 240,00 MT",
   linhas: [
-    { nome: "Arroz", categoria: "mercearia", quantidade: 5, unidade: "kg" },
-    { nome: "Óleo alimentar", categoria: "mercearia", quantidade: 1, unidade: "L" },
-    { nome: "Leite", categoria: "laticinios", quantidade: 2, unidade: "L" },
-    { nome: "Ovos grandes", categoria: "frescos", quantidade: 12, unidade: "un" },
-    { nome: "Cebola", categoria: "frescos", quantidade: 2, unidade: "kg" },
+    { nome: "Arroz", categoria: "mercearia", quantidade: 5, unidade: "kg", preco: 420 },
+    { nome: "Óleo alimentar", categoria: "mercearia", quantidade: 1, unidade: "L", preco: 180 },
+    { nome: "Leite", categoria: "laticinios", quantidade: 2, unidade: "L", preco: 190 },
+    { nome: "Ovos grandes", categoria: "frescos", quantidade: 12, unidade: "un", preco: 250 },
+    { nome: "Cebola", categoria: "frescos", quantidade: 2, unidade: "kg", preco: 200 },
   ],
 };
 

@@ -12,6 +12,7 @@ import {
   refeicoesIniciais,
   somarDias,
   type Atividade,
+  type CategoriaId,
   type ItemLista,
   type Membro,
   type LinhaRecibo,
@@ -37,7 +38,10 @@ type Despensa = {
   juntarMembro: (membro: Omit<Membro, "id">) => void;
   retirarMembro: (membro: Membro) => void;
   apagarPrato: (prato: Prato) => void;
-  guardarRecibo: (loja: string, total: string, linhas: LinhaRecibo[]) => void;
+  guardarRecibo: (loja: string, linhas: LinhaRecibo[]) => void;
+  orcamento: number;
+  definirOrcamento: (valor: number) => void;
+  acrescentarDespesa: (despesa: { loja: string; total: number; categoria: CategoriaId }) => void;
   apagarRecibo: (recibo: Recibo) => void;
   guardarRefeicao: (refeicao: Refeicao, guardarPrato?: boolean) => void;
   apagarRefeicao: (refeicao: Refeicao) => void;
@@ -72,6 +76,7 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
   const [aviso, setAviso] = useState<Aviso | null>(null);
   const [refeicoes, setRefeicoes] = useState(refeicoesIniciais);
   const [recibos, setRecibos] = useState(recibosIniciais);
+  const [orcamento, definirOrcamento] = useState(12000);
   const [pratos, setPratos] = useState(pratosIniciais);
   const [membros, setMembros] = useState(membrosIniciais);
   const [atividade, setAtividade] = useState(atividadeInicial);
@@ -132,7 +137,13 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
         setAviso(null);
       });
     },
-    guardarRecibo: (loja, total, linhas) => {
+    orcamento,
+    definirOrcamento,
+    acrescentarDespesa: ({ loja, total, categoria }) => {
+      setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: 0, porCategoria: { [categoria]: total }, manual: true }, ...recibos]);
+      avisar("Despesa junta aos gastos");
+    },
+    guardarRecibo: (loja, linhas) => {
       let novos = produtos;
       const comprados = new Set<string>();
       for (const linha of linhas) {
@@ -151,7 +162,10 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
       setProdutos(novos);
       // O que veio no recibo já foi comprado, por isso sai da lista.
       setLista(lista.filter((i) => !comprados.has(i.produtoId ?? "") && !nomes.has(i.nome.toLocaleLowerCase("pt"))));
-      setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: linhas.length, linhas }, ...recibos]);
+      const porCategoria: Partial<Record<CategoriaId, number>> = {};
+      for (const linha of linhas) porCategoria[linha.categoria] = (porCategoria[linha.categoria] ?? 0) + linha.preco;
+      const total = linhas.reduce((soma, linha) => soma + linha.preco, 0);
+      setRecibos([{ id: crypto.randomUUID(), loja, total, data: HOJE, produtos: linhas.length, porCategoria, linhas }, ...recibos]);
       const desfazer = registar(`leu um recibo com ${linhas.length} ${linhas.length === 1 ? "produto" : "produtos"}`);
       avisar(linhas.length === 1 ? "1 produto guardado na despensa" : `${linhas.length} produtos guardados na despensa`, () => {
         desfazer();
@@ -164,7 +178,7 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
     apagarRecibo: (recibo) => {
       const posicao = recibos.findIndex((r) => r.id === recibo.id);
       setRecibos((atuais) => atuais.filter((r) => r.id !== recibo.id));
-      avisar("Recibo apagado do histórico", () => {
+      avisar(recibo.manual ? "Despesa apagada" : "Recibo apagado do histórico", () => {
         setRecibos((atuais) => atuais.toSpliced(posicao, 0, recibo));
         setAviso(null);
       });
