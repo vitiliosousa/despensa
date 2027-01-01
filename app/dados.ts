@@ -140,6 +140,21 @@ export type Atividade = { id: string; membroId: string; texto: string; quando: s
 
 export const EU = "eu";
 
+export type Perfil = { nome: string; email: string };
+export type TipoAviso = "acabar" | "validade" | "refeicoes" | "orcamento" | "familia";
+export type Preferencias = {
+  /** Quantos dias antes do fim da validade a app avisa. */
+  diasValidade: number;
+  avisos: Record<TipoAviso, boolean>;
+};
+
+export const perfilDeExemplo: Perfil = { nome: "Nome de exemplo", email: "nome@exemplo.com" };
+
+export const preferenciasIniciais: Preferencias = {
+  diasValidade: 7,
+  avisos: { acabar: true, validade: true, refeicoes: true, orcamento: true, familia: true },
+};
+
 export const membrosIniciais: Membro[] = [
   { id: EU, nome: "Você", papel: "gere" },
   { id: "ana", nome: "Ana", papel: "gere" },
@@ -186,7 +201,7 @@ export const produtosIniciais: Produto[] = [
   { id: "tomate", nome: "Tomate-cereja", categoria: "frescos", quantidade: 10, unidade: "un", passo: 1, minimo: 2, icone: CherryIcon },
   { id: "frango", nome: "Peito de frango", categoria: "talho", quantidade: 5, unidade: "un", passo: 1, minimo: 1, icone: ChickenThighsIcon },
   { id: "leite", nome: "Leite", categoria: "laticinios", quantidade: 2, unidade: "L", passo: 1, minimo: 1, icone: MilkCartonIcon },
-  { id: "iogurte", nome: "Iogurte natural", categoria: "laticinios", quantidade: 4, unidade: "un", passo: 1, minimo: 1, icone: YogurtIcon },
+  { id: "iogurte", nome: "Iogurte natural", categoria: "laticinios", quantidade: 4, unidade: "un", passo: 1, minimo: 1, validade: "2027-01-02", icone: YogurtIcon },
   { id: "queijo", nome: "Queijo cottage", categoria: "laticinios", quantidade: 20, unidade: "un", passo: 1, minimo: 1 },
   { id: "atum", nome: "Atum em lata", categoria: "mercearia", quantidade: 12, unidade: "latas", passo: 1, minimo: 2, icone: FishIcon },
   { id: "bolachas-chocolate", nome: "Bolachas de chocolate", categoria: "mercearia", quantidade: 4, unidade: "un", passo: 1, minimo: 1, icone: CookieIcon },

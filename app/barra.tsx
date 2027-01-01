@@ -7,11 +7,14 @@ import {
   Calendar03Icon,
   Camera01Icon,
   Home01Icon,
+  Notification03Icon,
   PackageIcon,
   ShoppingCart01Icon,
+  UserCircleIcon,
   UserGroupIcon,
   Wallet01Icon,
 } from "@hugeicons/core-free-icons";
+import { useNotificacoes } from "./avisos";
 import { useDespensa } from "./estado";
 import logo from "./icon.svg";
 import { Icone } from "./ui";
@@ -19,6 +22,7 @@ import { Icone } from "./ui";
 export function Barra() {
   const caminho = usePathname();
   const { aviso, lista } = useDespensa();
+  const { porLer } = useNotificacoes();
   const porComprar = lista.filter((i) => !i.comprado).length;
   const ligacao = (href: string) => ({
     href,
@@ -74,9 +78,20 @@ export function Barra() {
           <Icone icon={Wallet01Icon} />
           Gastos
         </Link>
-        <Link href="/casa" aria-current={caminho === "/casa" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:mt-auto lg:flex ${caminho === "/casa" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
+        <Link href="/notificacoes" aria-current={caminho === "/notificacoes" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:mt-auto lg:flex ${caminho === "/notificacoes" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
+          <Icone icon={Notification03Icon} />
+          Notificações
+          {porLer > 0 && (
+            <span className="ml-auto grid size-6 place-items-center rounded-full bg-tomate text-xs font-bold text-white">{porLer}</span>
+          )}
+        </Link>
+        <Link href="/casa" aria-current={caminho === "/casa" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:flex ${caminho === "/casa" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
           <Icone icon={UserGroupIcon} />
           A minha casa
+        </Link>
+        <Link href="/perfil" aria-current={caminho === "/perfil" ? "page" : undefined} className={`hidden h-12 items-center gap-3 rounded-2xl px-4 lg:flex ${caminho === "/perfil" ? "bg-menta text-verde" : "hover:bg-fundo"}`}>
+          <Icone icon={UserCircleIcon} />
+          Definições
         </Link>
       </nav>
     </>

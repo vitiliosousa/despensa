@@ -7,6 +7,8 @@ import {
   EU,
   HOJE,
   membrosIniciais,
+  perfilDeExemplo,
+  preferenciasIniciais,
   pratosIniciais,
   produtosIniciais,
   recibosIniciais,
@@ -16,6 +18,8 @@ import {
   type CategoriaId,
   type ItemLista,
   type Membro,
+  type Perfil,
+  type Preferencias,
   type LinhaRecibo,
   type Prato,
   type Recibo,
@@ -50,6 +54,14 @@ type Despensa = {
   aviso: Aviso | null;
   avisar: (texto: string, anular?: () => void) => void;
   nomeCasa: string;
+  mudarNomeCasa: (nome: string) => void;
+  perfil: Perfil;
+  guardarPerfil: (perfil: Perfil) => void;
+  preferencias: Preferencias;
+  definirPreferencias: (preferencias: Preferencias) => void;
+  /** Identificadores das notificações já vistas. */
+  lidas: string[];
+  marcarLidas: (...ids: string[]) => void;
   /** Primeira utilização: dá nome à casa e junta os produtos que ainda não existem. */
   comecar: (nomeCasa: string, escolhidos: { nome: string; categoria: CategoriaId; unidade: string }[]) => void;
   mudar: (id: string, delta: number) => void;
@@ -84,6 +96,9 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
   const [membros, setMembros] = useState(membrosIniciais);
   const [nomeCasa, setNomeCasa] = useState(casaDeExemplo.nome);
   const [atividade, setAtividade] = useState(atividadeInicial);
+  const [perfil, guardarPerfil] = useState(perfilDeExemplo);
+  const [preferencias, definirPreferencias] = useState(preferenciasIniciais);
+  const [lidas, setLidas] = useState<string[]>([]);
 
   /** Regista o que fez quem está a usar a app. Devolve como apagar o registo, para o "Anular". */
   function registar(texto: string) {
@@ -226,6 +241,13 @@ export function EstadoDespensa({ children }: { children: ReactNode }) {
     },
     avisar,
     nomeCasa,
+    mudarNomeCasa: setNomeCasa,
+    perfil,
+    guardarPerfil,
+    preferencias,
+    definirPreferencias,
+    lidas,
+    marcarLidas: (...ids) => setLidas((atuais) => [...new Set([...atuais, ...ids])]),
     comecar: (nome, escolhidos) => {
       setNomeCasa(nome);
       const novos = escolhidos.filter((e) => !produtos.some((p) => p.nome.localeCompare(e.nome, "pt", { sensitivity: "base" }) === 0));

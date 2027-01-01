@@ -7,26 +7,21 @@ import {
   PlusSignIcon,
   Search01Icon,
 } from "@hugeicons/core-free-icons";
-import { categorias, HOJE, type CategoriaId, type Produto } from "../dados";
+import { aExpirar } from "../avisos";
+import { categorias, type CategoriaId, type Produto } from "../dados";
 import { useDespensa } from "../estado";
 import { FiltroCategorias, Icone, IconeProduto, numero } from "../ui";
 import { FolhaProduto } from "./folha";
 
 type Estado = "todos" | "acabar" | "expirar" | "esgotados";
 
-const DIAS_DE_AVISO = 7;
 const dia = new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "short", timeZone: "UTC" });
 
-function aExpirar(p: Produto) {
-  if (!p.validade || p.quantidade === 0) return false;
-  return (Date.parse(p.validade) - Date.parse(HOJE)) / 86_400_000 <= DIAS_DE_AVISO;
-}
-
 /** Quanto mais baixo, mais acima aparece dentro da categoria. */
-function urgencia(p: Produto) {
+function urgencia(p: Produto, dias: number) {
   if (p.quantidade === 0) return 0;
   if (p.quantidade <= p.minimo) return 1;
-  return aExpirar(p) ? 2 : 3;
+  return aExpirar(p, dias) ? 2 : 3;
 }
 
 const etiquetas = [
@@ -35,15 +30,17 @@ const etiquetas = [
   { texto: "A expirar", cor: "bg-[#fdf0d5] text-ambar" },
 ];
 
-const filtros: { id: Estado; nome: string; inclui: (p: Produto) => boolean; vazio: string }[] = [
+const filtrosCom = (dias: number): { id: Estado; nome: string; inclui: (p: Produto) => boolean; vazio: string }[] => [
   { id: "todos", nome: "Todos", inclui: () => true, vazio: "A despensa está vazia. Toque em “Adicionar” para começar." },
   { id: "acabar", nome: "A acabar", inclui: (p) => p.quantidade > 0 && p.quantidade <= p.minimo, vazio: "Nada está quase no fim." },
-  { id: "expirar", nome: "A expirar", inclui: aExpirar, vazio: `Nada expira nos próximos ${DIAS_DE_AVISO} dias. Junte a validade ao editar um produto.` },
+  { id: "expirar", nome: "A expirar", inclui: (p) => aExpirar(p, dias), vazio: `Nada expira nos próximos ${dias === 1 ? "1 dia" : `${dias} dias`}. Junte a validade ao editar um produto.` },
   { id: "esgotados", nome: "Esgotados", inclui: (p) => p.quantidade === 0, vazio: "Nada esgotado." },
 ];
 
 export function Despensa() {
-  const { produtos, gastar } = useDespensa();
+  const { produtos, gastar, preferencias } = useDespensa();
+  const dias = preferencias.diasValidade;
+  const filtros = filtrosCom(dias);
   // Ordem fixada ao primeiro toque em "−", para a linha não fugir debaixo do dedo.
   const [fixa, setFixa] = useState<Record<string, number>>({});
   const [categoria, setCategoria] = useState<CategoriaId | null>(null);
@@ -70,7 +67,7 @@ export function Despensa() {
   );
 
   function descontar(produto: Produto) {
-    setFixa((atual) => (Object.keys(atual).length ? atual : Object.fromEntries(produtos.map((p) => [p.id, urgencia(p)]))));
+    setFixa((atual) => (Object.keys(atual).length ? atual : Object.fromEntries(produtos.map((p) => [p.id, urgencia(p, dias)]))));
     gastar(produto);
   }
 
@@ -119,7 +116,7 @@ export function Despensa() {
         categorias.map((c) => {
           const doGrupo = visiveis
             .filter((p) => p.categoria === c.id)
-            .sort((a, b) => (fixa[a.id] ?? urgencia(a)) - (fixa[b.id] ?? urgencia(b)));
+            .sort((a, b) => (fixa[a.id] ?? urgencia(a, dias)) - (fixa[b.id] ?? urgencia(b, dias)));
           if (doGrupo.length === 0) return null;
           return (
             <section key={c.id} aria-labelledby={`grupo-${c.id}`} className="mt-6">
@@ -128,7 +125,7 @@ export function Despensa() {
               </h2>
               <ul className="mt-2 grid grid-cols-1 rounded-3xl bg-white px-3 md:grid-cols-2 md:gap-x-6 xl:grid-cols-3">
                 {doGrupo.map((p) => {
-                  const etiqueta = etiquetas[urgencia(p)];
+                  const etiqueta = etiquetas[urgencia(p, dias)];
                   return (
                     <li key={p.id} className="flex items-center gap-2 border-t border-linha py-2 first:border-t-0 md:[&:nth-child(-n+2)]:border-t-0 xl:[&:nth-child(-n+3)]:border-t-0">
                       <button type="button" onClick={() => setAberto(p.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left">

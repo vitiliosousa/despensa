@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { Cancel01Icon, Logout03Icon, PlusSignIcon, WhatsappIcon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Cancel01Icon, PlusSignIcon, UserCircleIcon, WhatsappIcon } from "@hugeicons/core-free-icons";
 import { casaDeExemplo, EU, type Papel } from "../dados";
 import { useDespensa } from "../estado";
 import { campo, Icone } from "../ui";
@@ -14,7 +14,6 @@ const convite = `Vamos organizar a despensa de casa em conjunto? O código da no
 
 export function Casa() {
   const { membros, atividade, juntarMembro, retirarMembro, nomeCasa } = useDespensa();
-  const router = useRouter();
   const [nome, setNome] = useState("");
   const [papel, setPapel] = useState<Papel>("ajuda");
   const [erro, setErro] = useState("");
@@ -122,10 +121,11 @@ export function Casa() {
             </ul>
           </section>
 
-          <button type="button" onClick={() => router.push("/entrar")} className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white font-semibold text-tomate">
-            <Icone icon={Logout03Icon} size={20} />
-            Sair
-          </button>
+          <Link href="/perfil" className="mt-4 flex h-14 items-center gap-3 rounded-[28px] bg-white px-4 font-semibold">
+            <span className="text-verde"><Icone icon={UserCircleIcon} /></span>
+            <span className="flex-1">Perfil e definições</span>
+            <Icone icon={ArrowRight01Icon} size={20} />
+          </Link>
         </div>
       </div>
     </div>

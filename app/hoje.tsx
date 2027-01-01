@@ -6,11 +6,13 @@ import {
   ArrowRight01Icon,
   Camera01Icon,
   ChefHatIcon,
+  Notification03Icon,
   PlusSignIcon,
   ShoppingCart01Icon,
   Tick02Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
+import { useNotificacoes } from "./avisos";
 import { ASemana, DaParaCozinhar, GasteiHoje, GastosDoMes } from "./blocos";
 import { HOJE } from "./dados";
 import logo from "./icon.svg";
@@ -19,6 +21,7 @@ import { Icone, IconeProduto, numero } from "./ui";
 
 export function Hoje() {
   const { produtos, lista, refeicoes, juntar } = useDespensa();
+  const { porLer } = useNotificacoes();
   const jantar = refeicoes.find((r) => r.data === HOJE && r.momento === "jantar");
   const emFalta = produtos.filter((p) => p.quantidade <= p.minimo);
   const acabaram = produtos.filter((p) => p.quantidade === 0).length;
@@ -26,13 +29,19 @@ export function Hoje() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
-      <header className="flex items-center gap-3 py-4">
-        <Image src={logo} alt="" width={48} height={48} className="lg:hidden" />
-        <div className="flex-1">
-          <p className="text-sm text-cinza">Terça-feira, 29 de dezembro</p>
-          <h1 className="font-titulo text-xl font-bold">A minha despensa</h1>
+      <header className="flex items-center gap-2 py-4 sm:gap-3">
+        <Image src={logo} alt="" width={40} height={40} className="lg:hidden" />
+        <div className="min-w-0 flex-1">
+          <p className="text-[0.8rem] text-cinza sm:text-sm">Terça-feira, 29 de dezembro</p>
+          <h1 className="font-titulo text-lg font-bold sm:text-xl">A minha despensa</h1>
         </div>
-        <Link href="/casa" aria-label="A minha casa" className="grid size-12 place-items-center rounded-full bg-white text-verde lg:hidden">
+        <Link href="/notificacoes" aria-label={porLer ? `Notificações, ${porLer} por ver` : "Notificações"} className="relative grid size-11 shrink-0 place-items-center rounded-full bg-white text-verde lg:hidden">
+          <Icone icon={Notification03Icon} />
+          {porLer > 0 && (
+            <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-tomate text-[0.65rem] font-bold text-white">{porLer}</span>
+          )}
+        </Link>
+        <Link href="/casa" aria-label="A minha casa" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-verde lg:hidden">
           <Icone icon={UserGroupIcon} />
         </Link>
       </header>

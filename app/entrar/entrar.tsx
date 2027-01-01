@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useState, type FormEvent } from "react";
 import { ViewIcon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
+import { useDespensa } from "../estado";
 import { Moldura } from "../moldura";
 import { campo, Icone } from "../ui";
 
@@ -17,6 +18,7 @@ const textos: Record<Modo, { titulo: string; texto: string; botao: string }> = {
 
 export function Entrar() {
   const router = useRouter();
+  const { guardarPerfil } = useDespensa();
   const [modo, setModo] = useState<Modo>("entrar");
   const [erro, setErro] = useState("");
   const [aVer, setAVer] = useState(false);
@@ -46,6 +48,7 @@ export function Entrar() {
     if (!/^\S+@\S+\.\S+$/.test(texto("email").trim())) return setErro("Escreva um email válido, por exemplo nome@exemplo.com.");
     if (modo === "recuperar") return mudar("enviado");
     if (texto("senha").length < 8) return setErro("A palavra-passe tem pelo menos 8 caracteres.");
+    if (modo === "criar") guardarPerfil({ nome: texto("nome").trim(), email: texto("email").trim() });
     formulario.reset();
     router.push(modo === "criar" ? "/comecar" : "/");
   }
