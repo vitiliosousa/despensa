@@ -15,6 +15,7 @@ import {
 import { useNotificacoes, type Notificacao } from "../avisos";
 import type { TipoAviso } from "../dados";
 import { useDespensa } from "../estado";
+import { OQueAvisar } from "../perfil/o-que-avisar";
 import { Icone } from "../ui";
 
 const aspeto: Record<TipoAviso, { icone: typeof PackageIcon; cor: string }> = {
@@ -56,7 +57,7 @@ export function Notificacoes() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:px-10 lg:pb-12 lg:pt-2">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-32 sm:px-6 lg:max-w-6xl lg:px-10 lg:pb-12 lg:pt-2">
       <header className="flex items-center gap-3 py-4">
         <Link href="/" aria-label="Voltar ao Hoje" className="grid size-11 shrink-0 place-items-center rounded-full bg-white lg:hidden">
           <Icone icon={ArrowLeft01Icon} />
@@ -65,32 +66,45 @@ export function Notificacoes() {
           <h1 className="font-titulo text-2xl font-bold leading-tight lg:text-[2rem]">Notificações</h1>
           <p className="text-sm text-cinza">{porLer === 0 ? "Nada de novo" : `${porLer} por ver`}</p>
         </div>
-        <Link href="/perfil" aria-label="Escolher o que avisar" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-verde">
+        <Link href="/perfil" aria-label="Escolher o que avisar" className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-verde lg:hidden">
           <Icone icon={Settings01Icon} />
         </Link>
       </header>
 
-      {porLer > 0 && (
-        <button type="button" onClick={() => marcarLidas(...notificacoes.map((n) => n.id))} className="h-11 rounded-full px-2 text-sm font-semibold text-verde">
-          Marcar todas como vistas
-        </button>
-      )}
+      <div className="lg:grid lg:grid-cols-3 lg:items-start lg:gap-6">
+        <div className="lg:col-span-2">
+          {porLer > 0 && (
+            <button type="button" onClick={() => marcarLidas(...notificacoes.map((n) => n.id))} className="h-11 rounded-full px-2 text-sm font-semibold text-verde">
+              Marcar todas como vistas
+            </button>
+          )}
 
-      {notificacoes.length === 0 ? (
-        <div className="mt-4 flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center text-cinza">
-          <Icone icon={Notification03Icon} size={40} />
-          <p>Não há notificações. Avisamos quando algo estiver a acabar ou a expirar.</p>
+          {notificacoes.length === 0 ? (
+            <div className="mt-4 flex flex-col items-center gap-3 rounded-3xl bg-white p-8 text-center text-cinza">
+              <Icone icon={Notification03Icon} size={40} />
+              <p>Não há notificações. Avisamos quando algo estiver a acabar ou a expirar.</p>
+            </div>
+          ) : (
+            grupos.map((g) =>
+              g.itens.length === 0 ? null : (
+                <section key={g.titulo} aria-label={g.titulo} className="mt-4">
+                  <h2 className="font-titulo text-xl font-bold">{g.titulo}</h2>
+                  <ul className="mt-3 flex flex-col gap-2">{g.itens.map((n) => linha(n, g.titulo === "Novas"))}</ul>
+                </section>
+              ),
+            )
+          )}
         </div>
-      ) : (
-        grupos.map((g) =>
-          g.itens.length === 0 ? null : (
-            <section key={g.titulo} aria-label={g.titulo} className="mt-4">
-              <h2 className="font-titulo text-xl font-bold">{g.titulo}</h2>
-              <ul className="mt-3 flex flex-col gap-2">{g.itens.map((n) => linha(n, g.titulo === "Novas"))}</ul>
-            </section>
-          ),
-        )
-      )}
+
+        {/* No telemóvel abre-se pelo botão de definições do cabeçalho. */}
+        <aside aria-labelledby="avisos" className="hidden lg:block">
+          <h2 id="avisos" className="font-titulo text-xl font-bold">O que avisar</h2>
+          <OQueAvisar />
+          <Link href="/perfil" className="mt-2 inline-flex h-11 items-center px-2 text-sm font-semibold text-verde">
+            Mais definições
+          </Link>
+        </aside>
+      </div>
     </div>
   );
 }
